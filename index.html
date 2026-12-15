@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+<meta name="description" content="Sheet Omega — AI-native spreadsheet workspace with 250+ tables, 300+ templates, 1000+ features and multi-step workflows. Runs fully offline in your browser.">
+<link rel="icon" type="image/svg+xml" href="assets/cosmos-logo.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<title>Sheet Omega — Ultimate AI-Native Data Operating System & Computational Workspace</title>
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/ui-polish.css">
+<script src="js/core/boot-head.js"></script>
+</head>
+<body><style id="bootHide">body>*:not(#bootMsg):not(script):not(style){content-visibility:hidden}</style><div id="bootMsg" style="position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:#f7f4ec;color:#182622;font:600 18px system-ui"><img src="assets/cosmos-logo.svg" alt="Sheet Omega" width="56" height="56" style="border-radius:14px;box-shadow:0 4px 14px rgba(18,48,42,.22)"><span>Opening Sheet Omega…</span></div><script>addEventListener("DOMContentLoaded",function(){var h=document.getElementById("bootHide");if(h)h.remove();setTimeout(function(){var b=document.getElementById("bootMsg");if(b)b.remove()},0)});setTimeout(function(){var b=document.getElementById("bootMsg");if(b)b.remove();var h=document.getElementById("bootHide");if(h)h.remove()},15000)</script>
+<noscript><div style="padding:24px;font:16px sans-serif">Sheet Omega needs JavaScript enabled.</div></noscript>
+
+  
+  <div class="app-mode-banner" id="appModeBanner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:16px;">🚀</span>
+      <strong>AMIYO Live Application Mode</strong>
+      <span style="font-size:11px;opacity:0.85;">Interactive View & Entry Shell</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <label for="appRoleSelect" style="font-size:11px;font-weight:600;">Role:</label>
+      <select id="appRoleSelect" style="background:#fff;color:var(--text);border:1px solid rgba(255,255,255,0.3);padding:3px 6px;border-radius:4px;font-size:11px;">
+        <option value="viewer">Viewer (Read Only)</option>
+        <option value="data_entry">Data Entry</option>
+        <option value="editor" selected>Editor</option>
+        <option value="analyst">Analyst</option>
+        <option value="administrator">Administrator</option>
+      </select>
+      <span style="font-size:11px;font-weight:600;margin-left:6px;">Device:</span>
+      <div class="device-preview-pill" id="appDeviceSelector" role="group" aria-label="Device Preview" style="display:inline-flex;background:rgba(255,255,255,0.2);border-radius:4px;padding:2px;gap:2px;">
+        <button type="button" class="app-dev-btn active" data-device="desktop" style="background:#fff;color:var(--teal-deep);border:none;border-radius:3px;padding:2px 8px;font-size:10px;cursor:pointer;font-weight:600;">Desktop</button>
+        <button type="button" class="app-dev-btn" data-device="tablet" style="background:transparent;color:#fff;border:none;border-radius:3px;padding:2px 8px;font-size:10px;cursor:pointer;font-weight:600;">Tablet</button>
+        <button type="button" class="app-dev-btn" data-device="mobile" style="background:transparent;color:#fff;border:none;border-radius:3px;padding:2px 8px;font-size:10px;cursor:pointer;font-weight:600;">Mobile</button>
+      </div>
+      <button type="button" class="tb-btn" id="btnExitAppMode" style="background:#fff;color:var(--teal-deep);font-weight:600;font-size:11px;border:none;cursor:pointer;margin-left:8px;">← Return to Spreadsheet Editor</button>
+    </div>
+  </div>
+
+
+
+  
+  
+  
+  
+  
+  <div class="excel-ribbon-bar" id="excelRibbonBar">
+    
+    <div class="amiyo-oneline" id="amiyoOneLine">
+  
+  <div class="titlebar">
+    <div class="wordmark-wrap">
+      <div class="wordmark" style="display:flex;align-items:center;gap:6px"><img src="assets/cosmos-logo.svg" alt="" width="28" height="28"><span>Sheet Omega</span></div>
+      <span class="badge-ai" style="display:none !important;">AI-NATIVE DATA OS</span>
+      <div class="tagline">The AI-Native Data, Computation & Automation Operating System</div>
+    </div>
+    <div class="nav-controls">
+      <div class="save-status">
+        <span class="save-dot" id="saveDot"></span>
+        <span id="saveText">saved</span>
+      </div>
+      <div class="mode-pill" id="modeSelector" title="Interaction Mode (Traditional | Natural Language | Formula | Agent)">
+        <div class="mode-option" data-mode="traditional">Traditional</div>
+        <div class="mode-option" data-mode="natural">Natural Language</div>
+        <div class="mode-option" data-mode="formula">Formula</div>
+        <div class="mode-option active" data-mode="agent">Agent</div>
+      </div>
+      <button type="button" class="btn-header-link" id="btnPublishApp" title="Publish as Interactive Web Application" style="display:none !important;background:var(--amber-soft);border-color:var(--amber);color:var(--amber-deep);cursor:pointer;">
+        <span>🚀</span><span>Publish App</span>
+      </button>
+      <a href="AMIYO_UPGRADED.html" target="_blank" rel="noopener noreferrer" class="btn-header-link" title="Return to AMIYO Master AI Workspace" style="display:none !important;">
+        <span>←</span><span>AMIYO App</span>
+      </a>
+      <div class="amiyo-theme-picker" style="display:flex;align-items:center;gap:4px;">
+        <select id="amiyoThemeSelect" onchange="if(typeof setAmiyoTheme==='function')setAmiyoTheme(this.value)" class="tb-select" style="font-size:11px;padding:3px 8px;border-radius:5px;background:var(--paper);color:var(--text);border:1px solid var(--line);font-weight:600;cursor:pointer;" title="Switch Workspace Theme">
+          <option value="obsidian">🌙 Obsidian Dark</option>
+          <option value="emerald">🌲 Emerald Pro</option>
+          <option value="cyber">🔮 Cyber Neon</option>
+          <option value="studio">☀️ Studio Ivory</option>
+          <option value="default">Default Modern</option>
+        </select>
+      </div>
+      <button type="button" class="tb-btn" id="btnToggleAi" title="Toggle AI Assistant (Ask AMIYO)">✨ AI</button>
+      <button type="button" class="tb-btn" id="btnTheme" title="Cycle Themes (Obsidian / Emerald / Cyber / Studio)">◐ Theme</button>
+    </div>
+  </div>
+
+  
+  <div class="menubar" id="mainMenubar">
+    <button type="button" class="menu-btn" id="mAmiyo">COSMOS</button>
+    <button type="button" class="menu-btn" id="mFile">File</button>
+    <button type="button" class="menu-btn" id="mEdit">Edit</button>
+    <button type="button" class="menu-btn" id="mData">Data</button>
+    <button type="button" class="menu-btn" id="mFormula">Formula</button>
+    <button type="button" class="menu-btn" id="mAI">AI</button>
+    <button type="button" class="menu-btn" id="mBuild">Build</button>
+    <button type="button" class="menu-btn" id="mAnalyze">Analyze</button>
+    <button type="button" class="menu-btn" id="mDataAnalysis" style="color:var(--teal-deep);font-weight:600;" title="Analyse this sheet's data: statistics, quality, distribution, categories, correlation, outliers, trends">📊 Data Analysis</button>
+    <button type="button" class="menu-btn" id="mAutomate">Automate</button>
+    <button type="button" class="menu-btn" id="btnCmdPalette" style="background:linear-gradient(135deg, rgba(56,189,248,0.15), rgba(16,185,129,0.15));color:var(--text);border:1px solid var(--teal);font-weight:600;margin-left:auto;display:flex;align-items:center;gap:6px;padding:3px 12px;border-radius:5px;" title="Universal Command Center (Ctrl+K)"><span>🔍</span> <span>Sample data</span></button>
+    <button type="button" class="menu-btn" id="btnTestRunner" style="color:var(--amber-deep);font-weight:600;">⚡ Self-Test Suite</button>
+    <button type="button" class="menu-btn" id="btnChangelog">📝 Changelog</button>
+  </div>
+    <div class="ribbon-tabs-header">
+      <button type="button" class="ribbon-tab active" data-tab="home" id="rtabHome">🏠 Home</button>
+      <button type="button" class="ribbon-tab" data-tab="insert" id="rtabInsert">➕ Insert</button>
+      <button type="button" class="ribbon-tab" data-tab="pageLayout" id="rtabPageLayout">📄 Page Layout</button>
+      <button type="button" class="ribbon-tab" data-tab="formulas" id="rtabFormulas">fx Formulas</button>
+      <button type="button" class="ribbon-tab" data-tab="data" id="rtabData">💾 Data</button>
+      <button type="button" class="ribbon-tab" data-tab="review" id="rtabReview">🛡️ Review</button>
+      <button type="button" class="ribbon-tab" data-tab="view" id="rtabView">👁️ View</button>
+      <button type="button" class="ribbon-tab" data-tab="automate" id="rtabAutomate">⚡ Automate</button>
+      <button type="button" class="ribbon-tab highlight-ai" data-tab="amiyo" id="rtabAmiyo">✨ Cosmos</button>
+    </div>
+
+    </div>
+    <div class="ribbon-shelves-container">
+      
+      <div class="ribbon-shelf active" id="shelfHome">
+        <div class="ribbon-group" title="Clipboard Operations">
+          <button type="button" class="tb-btn" id="btnUndo" title="Undo (Ctrl+Z)">↺</button>
+          <button type="button" class="tb-btn" id="btnRedo" title="Redo (Ctrl+Y)">↻</button>
+          <button type="button" class="tb-btn" id="btnCut" title="Cut (Ctrl+X)">✂</button>
+          <button type="button" class="tb-btn" id="btnCopy" title="Copy (Ctrl+C)">⧉</button>
+          <button type="button" class="tb-btn" id="btnPaste" title="Paste (Ctrl+V)">📋</button>
+          <button type="button" class="tb-btn" id="btnPasteValues" title="Paste values only (no formulas or formats)">123</button>
+          <span class="ribbon-group-label">Clipboard</span>
+        </div>
+        <div class="ribbon-group" title="Font & Typography">
+          <button type="button" class="tb-btn" id="btnBold" title="Bold (Ctrl+B)"><b>B</b></button>
+          <button type="button" class="tb-btn" id="btnItalic" title="Italic (Ctrl+I)"><i>I</i></button>
+          <button type="button" class="tb-btn" id="btnUnderline" title="Underline (Ctrl+U)"><u>U</u></button>
+          <input type="color" class="tb-color" id="textColor" value="#182622" title="Text Color">
+          <input type="color" class="tb-color" id="fillColor" value="#ffffff" title="Fill Color">
+          <button type="button" class="tb-btn" id="btnClearFmt" title="Clear Formatting">⨯</button>
+          <span class="ribbon-group-label">Font</span>
+        </div>
+        <div class="ribbon-group" title="Alignment">
+          <button type="button" class="tb-btn" id="btnLeft" title="Align Left">⟸</button>
+          <button type="button" class="tb-btn" id="btnCenter" title="Align Center">≡</button>
+          <button type="button" class="tb-btn" id="btnRight" title="Align Right">⟹</button>
+          <button type="button" class="tb-btn" id="btnWrapText" title="Wrap Text Inside Cell">↩ Wrap</button>
+          <span class="ribbon-group-label">Alignment</span>
+        </div>
+        <div class="ribbon-group" title="Number Formatting">
+          <select class="tb-select" id="numFormat" title="Number Format">
+            <option value="general">General</option>
+            <option value="number">Number (1,234.56)</option>
+            <option value="currency">Currency ($)</option>
+            <option value="currency_inr">Currency (₹)</option>
+            <option value="percent">Percent (%)</option>
+            <option value="scientific">Scientific (1.23E+04)</option>
+          </select>
+          <button type="button" class="tb-btn" id="btnNumPercent" title="Percent Format (%)">%</button>
+          <button type="button" class="tb-btn" id="btnNumComma" title="Comma Format (#,##0.00)">,</button>
+          <button type="button" class="tb-btn" id="btnIncDec" title="Increase Decimal Places">.0→.00</button>
+          <button type="button" class="tb-btn" id="btnDecDec" title="Decrease Decimal Places">.00→.0</button>
+          <button type="button" class="tb-btn wide" id="btnCondFmt" title="Conditional Formatting presets">✨ Cond. Fmt</button>
+          <button type="button" class="tb-btn wide" id="btnCfRules" title="Conditional formatting rules: create, edit, reorder and delete live rules">📐 CF Rules</button>
+          <span class="ribbon-group-label">Number</span>
+        </div>
+        <div class="ribbon-group" title="Cell Grid Mutations">
+          <button type="button" class="tb-btn wide" id="btnAddRow">+ Row</button>
+          <button type="button" class="tb-btn wide" id="btnAddCol">+ Col</button>
+          <button type="button" class="tb-btn wide" id="btnDelRow">− Row</button>
+          <button type="button" class="tb-btn wide" id="btnDelCol">− Col</button>
+          <span class="ribbon-group-label">Cells</span>
+        </div>
+        <div class="ribbon-group" title="Quick Editing & Features">
+          <button type="button" class="tb-btn wide primary" id="btnAutoSum" title="AutoSum (Sums above or left)">Σ Sum</button>
+          <button type="button" class="tb-btn" id="btnSortAsc" title="Sort A → Z">A↓Z</button>
+          <button type="button" class="tb-btn" id="btnSortDesc" title="Sort Z → A">Z↓A</button>
+          <button type="button" class="tb-btn" id="btnFilter" title="Toggle AutoFilter Dropdowns (Ctrl+Shift+L)">⏷ Filter</button>
+          <button type="button" class="tb-btn wide" id="btnExcelFeaturesQuick" style="background:rgba(16, 185, 129, 0.12);border:1.5px solid #10B981;color:#10B981;font-weight:700;" title="Open 1000+ Sheet Omega Features Matrix">📗 1000+ Features</button>
+          <span class="ribbon-group-label">Editing</span>
+        </div>
+      </div>
+
+      
+      <div class="ribbon-shelf" id="shelfInsert">
+        <div class="ribbon-group" title="Tables & Pivot">
+          <button type="button" class="tb-btn wide" id="btnAmiyoTablesModal" style="background:linear-gradient(135deg, var(--teal), #10B981);color:#ffffff;font-weight:700;border:none;" title="Open 250+ Professional Spreadsheet Tables Catalog">📊 250+ Tables</button>
+          <button type="button" class="tb-btn wide" id="btnPivot">◫ Pivot Table</button>
+          <button type="button" class="tb-btn wide" id="btnTemplates" style="background:linear-gradient(135deg, #6366F1, #8B5CF6);color:#ffffff;font-weight:700;border:none;" title="Open 300+ Amiyo Cursor Spreadsheet Templates Catalog">✨ 300+ Templates</button>
+          <span class="ribbon-group-label">Tables</span>
+        </div>
+        <div class="ribbon-group" title="Charts & Visualizations">
+          <button type="button" class="tb-btn wide" id="btnVisualizations15Modal" style="background:linear-gradient(135deg, #EC4899, #F43F5E);color:#ffffff;font-weight:700;border:none;" title="Open 15+ Specialized Visualizations Suite">✨ 15+ Visualizations</button>
+          <button type="button" class="tb-btn wide" id="btnChartModal">📊 Quick Chart</button>
+          <button type="button" class="tb-btn wide" id="btnDashboard">📈 Dashboard Studio</button>
+          <span class="ribbon-group-label">Visualizations</span>
+        </div>
+        <div class="ribbon-group" title="Comments & Documentation">
+          <button type="button" class="tb-btn wide" id="btnAddCommentRibbon" title="Insert Note / Comment to Cell (Shift+F2)">📝 Add Note</button>
+          <span class="ribbon-group-label">Comments</span>
+        </div>
+      </div>
+
+      
+      <div class="ribbon-shelf" id="shelfPageLayout">
+        <div class="ribbon-group" title="Page Setup">
+          <button type="button" class="tb-btn wide" id="btnPageOrientation" title="Toggle Page Orientation (Portrait / Landscape)">📄 Orientation: Portrait</button>
+          <button type="button" class="tb-btn" id="btnPageMargins" title="Set Margins (Normal, Narrow, Wide)">📐 Margins</button>
+          <button type="button" class="tb-btn" id="btnPagePaperSize" title="Paper Size (A4, Letter, Legal)">📑 Size: A4</button>
+          <span class="ribbon-group-label">Page Setup</span>
+        </div>
+        <div class="ribbon-group" title="Print Area & Breaks">
+          <button type="button" class="tb-btn wide" id="btnSetPrintArea" title="Set Current Selection as Print Area">🖨️ Set Print Area</button>
+          <button type="button" class="tb-btn" id="btnClearPrintArea" title="Clear Defined Print Area">Clear Area</button>
+          <button type="button" class="tb-btn" id="btnPageBreaks" title="Insert or Reset Page Breaks">✂ Breaks</button>
+          <span class="ribbon-group-label">Print Area</span>
+        </div>
+        <div class="ribbon-group" title="Sheet Printing Options">
+          <button type="button" class="tb-btn active" id="btnPrintGridlinesToggle" title="Toggle Print Gridlines">🖹 Gridlines: On</button>
+          <button type="button" class="tb-btn active" id="btnPrintHeadingsToggle" title="Toggle Print Row/Col Headings">🔤 Headings: On</button>
+          <button type="button" class="tb-btn wide" id="btnPageHeaderFooter" title="Headers, Footers, Watermark, B&W & Draft Print">🧾 Headers & Print…</button>
+          <button type="button" class="tb-btn wide" id="btnPrintPreviewQuick" title="Open Clean Print View">🖨️ Print Sheet</button>
+          <span class="ribbon-group-label">Sheet Options</span>
+        </div>
+      </div>
+
+      
+      <div class="ribbon-shelf" id="shelfFormulas">
+        <div class="ribbon-group" title="Formula Library">
+          <button type="button" class="tb-btn wide primary" id="btnFxPanelRibbon" title="Browse 120+ Functions">fx Insert Function</button>
+          <button type="button" class="tb-btn" id="btnAutoSumFormula" title="AutoSum">Σ Sum</button>
+          <button type="button" class="tb-btn" id="btnAutoAverage" title="Insert Average">Avg</button>
+          <button type="button" class="tb-btn" id="btnAutoCount" title="Insert Count">Count</button>
+          <button type="button" class="tb-btn" id="btnAutoMax" title="Insert Max">Max</button>
+          <button type="button" class="tb-btn" id="btnAutoMin" title="Insert Min">Min</button>
+          <span class="ribbon-group-label">Functions</span>
+        </div>
+        <div class="ribbon-group" title="Specialized Function Categories">
+          <button type="button" class="tb-btn" id="btnFxFinancial" title="Insert Financial Formula (PMT, IPMT, RATE, NPV, IRR)">💰 Financial</button>
+          <button type="button" class="tb-btn" id="btnFxLogical" title="Insert Logical Formula (IF, IFS, SWITCH, AND, OR, XOR)">⚖️ Logical</button>
+          <button type="button" class="tb-btn" id="btnFxText" title="Insert Text Formula (TEXTSPLIT, XLOOKUP, CONCAT, TRIM)">🔤 Text</button>
+          <button type="button" class="tb-btn" id="btnFxDate" title="Insert Date Formula (TODAY, WORKDAY, DATEDIF, EDATE)">📅 Date & Time</button>
+          <button type="button" class="tb-btn" id="btnFxMath" title="Insert Math Formula (ROUND, CEILING, MOD, MMULT)">🔢 Math & Trig</button>
+          <span class="ribbon-group-label">Categories</span>
+        </div>
+        <div class="ribbon-group" title="Formula Auditing">
+          <button type="button" class="tb-btn wide" id="btnTracePrecRibbon" title="Trace Precedent Cells">Trace Precedents</button>
+          <button type="button" class="tb-btn wide" id="btnTraceDepRibbon" title="Trace Dependent Cells">Trace Dependents</button>
+          <button type="button" class="tb-btn wide" id="btnToggleFormulaView" title="Toggle Formulas / Values View (Ctrl+`)">Show Formulas (Ctrl+`)</button>
+          <button type="button" class="tb-btn wide" id="btnEvalFormula" title="Evaluate Formula Step-by-Step (Alt+M+V)">🔎 Evaluate Step</button>
+          <button type="button" class="tb-btn wide" id="btnWatchWindow" title="Floating Watch Window (Alt+M+W)">👁 Watch Window</button>
+          <button type="button" class="tb-btn wide" id="btnFormulaAudit" title="Audit Sheet Formulas">🧪 Audit Scan</button>
+          <span class="ribbon-group-label">Auditing</span>
+        </div>
+      </div>
+
+      
+      <div class="ribbon-shelf" id="shelfData">
+        <div class="ribbon-group" title="Get & Transform Data">
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv,.tsv,.json" style="display:none;">
+          <button type="button" id="btnExport" style="display:none;"></button>
+          <button type="button" id="btnExportPdf" style="display:none;"></button>
+          <button type="button" class="tb-btn wide" id="btnImportExcel" style="background:linear-gradient(135deg, #064E3B, #059669);color:#FFFFFF;border:none;font-weight:700;display:flex;align-items:center;gap:5px;" title="Import Excel (.xlsx, .xls, .csv)">📥 Import Excel / CSV</button>
+          <button type="button" class="tb-btn wide" id="btnExportMenu" style="background:linear-gradient(135deg, #1E3A8A, #3B82F6);color:#FFFFFF;border:none;font-weight:700;display:flex;align-items:center;gap:5px;" title="Export Excel, CSV, PDF, JSON, Print">📤 Export Sheet ▾</button>
+          <span class="ribbon-group-label">Data IO</span>
+        </div>
+        <div class="ribbon-group" title="Sort & Filter">
+          <button type="button" class="tb-btn" id="btnDataSortAsc" title="Sort Ascending">A → Z</button>
+          <button type="button" class="tb-btn" id="btnDataSortDesc" title="Sort Descending">Z → A</button>
+          <button type="button" class="tb-btn wide" id="btnCustomSort" title="Multi-Column Custom Sort (Add levels, headers, case-sensitive)">⇅ Sort...</button>
+          <button type="button" class="tb-btn wide" id="btnDataAutoFilter" title="Toggle AutoFilter Dropdowns">⏷ AutoFilter</button>
+          <button type="button" class="tb-btn wide" id="btnDataClearFilters" title="Clear All Active Filters">⨯ Clear Filters</button>
+          <span class="ribbon-group-label">Sort & Filter</span>
+        </div>
+        <div class="ribbon-group" title="Data Tools & Validation">
+          <button type="button" class="tb-btn wide" id="btnFlashFill" title="Smart Flash Fill Pattern Recognition">⚡ Flash Fill</button>
+          <button type="button" class="tb-btn wide" id="btnTextToColumns" title="Split column text into multiple columns by delimiter or width">🪓 Text to Columns</button>
+          <button type="button" class="tb-btn wide" id="btnDataValidationModal" title="Set Cell Validation Rules & Dropdown Lists">✓ Data Validation</button>
+          <button type="button" class="tb-btn" id="btnRemoveDuplicates" title="Remove Duplicate Rows in Selection">🗑️ Remove Dups</button>
+          <button type="button" class="tb-btn wide" id="btnGoalSeek" title="Goal Seek / What-If Backsolving">🎯 Goal Seek</button>
+          <span class="ribbon-group-label">Data Tools</span>
+        </div>
+      </div>
+
+      
+      <div class="ribbon-shelf" id="shelfReview">
+        <div class="ribbon-group" title="Proofing & Linting">
+          <button type="button" class="tb-btn wide" id="btnReviewDebug" title="Check Active Cell for Formula Errors">🔍 Check Formula</button>
+          <button type="button" class="tb-btn wide" id="btnReviewAddNote" title="Insert Note / Sticky Comment">📝 Insert Note</button>
+          <span class="ribbon-group-label">Proofing</span>
+        </div>
+        <div class="ribbon-group" title="Protection & Safety">
+          <button type="button" class="tb-btn wide" id="btnProtectSheetToggle" title="Lock / Protect Sheet from Edits">🔒 Protect Sheet</button>
+          <span class="ribbon-group-label">Protection</span>
+        </div>
+      </div>
+
+      
+      <div class="ribbon-shelf" id="shelfView">
+        <div class="ribbon-group" title="Freeze Panes">
+          <button type="button" class="tb-btn wide" id="btnFreezeTopRow" title="Freeze Top Row (Keeps Row 1 in View)">📌 Freeze Top Row</button>
+          <button type="button" class="tb-btn wide" id="btnFreezeFirstCol" title="Freeze First Column (Keeps Column A in View)">📌 Freeze Col A</button>
+          <button type="button" class="tb-btn wide" id="btnFreezeAtCell" title="Freeze rows &amp; columns above/left of selected cell">⊞ Freeze Panes</button>
+          <button type="button" class="tb-btn wide" id="btnUnfreezePanes" title="Unfreeze All Panes">Unfreeze Panes</button>
+          <span class="ribbon-group-label">Freeze Panes</span>
+        </div>
+        <div class="ribbon-group" title="Grid Display & Navigation">
+          <button type="button" class="tb-btn wide" id="btnToggleGridlines" title="Toggle Grid Cell Guidelines">Gridlines</button>
+          <button type="button" class="tb-btn wide" id="btnToggleHeadings" title="Toggle Row and Column Headings">Headings</button>
+          <button type="button" class="tb-btn wide" id="btnViewGoToCell" title="Go To Cell or Teleport (Ctrl+G / F5)">🚀 Go To Cell</button>
+          <span class="ribbon-group-label">Show & Go To</span>
+        </div>
+        <div class="ribbon-group" title="Zoom Preset">
+          <button type="button" class="tb-btn" id="btnZoom75" title="75% Zoom">75%</button>
+          <button type="button" class="tb-btn primary" id="btnZoom100" title="100% Zoom">100%</button>
+          <button type="button" class="tb-btn" id="btnZoom125" title="125% Zoom">125%</button>
+          <button type="button" class="tb-btn" id="btnZoom150" title="150% Zoom">150%</button>
+          <span class="ribbon-group-label">Zoom Presets</span>
+        </div>
+      </div>
+
+      
+      <div class="ribbon-shelf" id="shelfAutomate">
+        <div class="ribbon-group" title="Excel Scripting & Automation">
+          <button type="button" class="tb-btn wide" id="btnRecordScript" style="border:1.5px solid #DC2626;color:#DC2626;font-weight:700;" title="Record Human Actions & Mouse Clicks as Reusable Automation Script">⏺ Record Actions</button>
+          <button type="button" class="tb-btn wide" id="btnRunScript" style="background:linear-gradient(135deg, #10B981, #059669);color:#ffffff;font-weight:700;border:none;" title="Execute Active Automation Script">▶ Run Script</button>
+          <button type="button" class="tb-btn wide" id="btnAmiyoScriptEditor" title="Open Amiyo VSCL & JavaScript Automation Studio">📜 Script Studio</button>
+          <span class="ribbon-group-label">Office Scripts</span>
+        </div>
+        <div class="ribbon-group" title="Python & AI Data Functions">
+          <button type="button" class="tb-btn wide" id="btnPythonInExcel" style="background:linear-gradient(135deg, #3B82F6, #1D4ED8);color:#ffffff;font-weight:700;border:none;" title="Run Python in Excel via WebAssembly / Pyodide Kernel">🐍 Python in Excel</button>
+          <button type="button" class="tb-btn wide" id="btnAmiyoAIAutomate" style="background:linear-gradient(135deg, #8B5CF6, #6366F1);color:#ffffff;font-weight:700;border:none;" title="Ask Cosmos to Generate Macro Code">✨ AI Macro Generator</button>
+          <span class="ribbon-group-label">Advanced Code</span>
+        </div>
+        <div class="ribbon-group" title="Sheet Omega Features Matrix">
+          <button type="button" class="tb-btn wide" id="btnAutomateExcelFeatures" style="background:rgba(16, 185, 129, 0.12);border:1.5px solid #10B981;color:#10B981;font-weight:700;" title="Browse 1000+ Sheet Omega Features Matrix">📗 1000+ Features Matrix</button>
+          <span class="ribbon-group-label">Features Library</span>
+        </div>
+      </div>
+
+      
+      <div class="ribbon-shelf" id="shelfAmiyo">
+        <div class="ribbon-group" title="Autonomous Controls">
+          <button type="button" class="tb-btn wide" id="btnAmiyoCursorDemo" style="border:1.5px solid var(--amber);color:var(--amber-deep);font-weight:700;" title="Amiyo Autonomous Human Cursor Demo">🤖 Amiyo Cursor</button>
+          <button type="button" class="tb-btn wide" id="btnAmiyoMultiStepModal" style="background:linear-gradient(135deg, #6366F1, #8B5CF6);color:#ffffff;font-weight:700;border:none;" title="Open 250+ Multi-Step Autonomous Workflows">🎯 250+ Tasks</button>
+          <button type="button" class="tb-btn wide" id="btnAmiyoTemplatesRibbon" style="background:linear-gradient(135deg, #EC4899, #F43F5E);color:#ffffff;font-weight:700;border:none;" title="Open 300+ Amiyo Cursor Spreadsheet Templates Catalog">✨ 300+ Templates</button>
+          <button type="button" class="tb-btn wide" id="btnAmiyoDashboardGen" style="background:linear-gradient(135deg, #10B981, #059669);color:#FFFFFF;font-weight:700;border:none;" title="Generate Pass/Fail Analytics Dashboard">📊 Pass/Fail Dashboard</button>
+          <span class="ribbon-group-label">Agent Runner</span>
+        </div>
+        <div class="ribbon-group" title="Cursor & Navigation Engine">
+          <button type="button" class="tb-btn wide" id="btnToggleCursorHud" style="background:linear-gradient(135deg, #F59E0B, #D97706);color:#ffffff;font-weight:700;border:none;" title="Toggle Floating Amiyo Cursor Control HUD">🕹️ Cursor HUD</button>
+          <button type="button" class="tb-btn" id="btnCursorGlideActive" title="Glide Amiyo Cursor to Selected Active Cell">📍 Glide</button>
+          <button type="button" class="tb-btn" id="btnToggleSpotlight" title="Toggle Row/Col Crosshair Spotlight Lines">🎯 Spotlight</button>
+          <button type="button" class="tb-btn" id="btnToggleVimMode" title="Toggle Vim HJKL Navigation Mode (Ctrl+M)">⌨️ Vim</button>
+          <select class="tb-select" id="selectCursorSpeedRibbon" title="Cursor Cadence Speed" style="font-size:11px;padding:3px 6px;">
+            <option value="0.5">0.5x Slow</option>
+            <option value="1" selected>1.0x Normal</option>
+            <option value="2">2.0x Fast</option>
+            <option value="5">5.0x Turbo</option>
+          </select>
+          <span class="ribbon-group-label">Cursor Control</span>
+        </div>
+        <div class="ribbon-group" title="Catalogs & Guidelines">
+          <button type="button" class="tb-btn wide" id="btnExcelFeaturesModal" style="background:rgba(16, 185, 129, 0.12);border:1.5px solid #10B981;color:#10B981;font-weight:700;" title="Open 1000+ Sheet Omega Features Catalog">📗 1000+ Amiyo Features</button>
+          <button type="button" class="tb-btn wide" id="btnPromptStructuresModal" style="border:1.5px solid #3B82F6;color:#3B82F6;font-weight:700;" title="Standardized Multi-Step Prompt Structures & Grammar">💡 Prompts</button>
+          <span class="ribbon-group-label">Catalogs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="formula-bar-container">
+    <div class="cell-ref-wrap" id="cellRefWrap" style="position:relative;display:inline-flex;align-items:center;">
+      <div class="cell-ref-box" id="cellRef" title="Name Box: Click or Alt+N to jump to a cell/range or define a Name">A1</div>
+      <input id="cellRefInput" class="cell-ref-input" type="text" autocomplete="off" spellcheck="false" aria-label="Name Box input" style="display:none;">
+    </div>
+    <button type="button" class="formula-fx-btn" id="btnFxPanel" title="Browse 120+ Functions">fx</button>
+    <div class="formula-input-wrap">
+      <input id="formulaInput" spellcheck="false" autocomplete="off" placeholder="Type a value, formula (e.g. =SUM(A1:A10)), or VSCL expression (e.g. A2+B4=C3)">
+      <div class="autocomplete-popup" id="acPopup"></div>
+    </div>
+    <button type="button" class="tb-btn" id="btnInlineCmdBar" title="Universal Command Center (Ctrl+K)" style="background:var(--amber-soft);color:var(--amber-deep);font-weight:600;font-size:11px;padding:0 8px;gap:4px;">
+      <span>⌘K</span>
+    </button>
+    <div class="cell-ref-box" id="selectionDimBox" style="min-width:60px;max-width:80px;font-size:11px;color:var(--text-muted);" title="Selection Dimensions">1R × 1C</div>
+    <div class="save-status" style="margin-left:4px;padding:0 4px;" title="Calculation Engine Status">
+      <span class="save-dot" id="calcStatusDot"></span>
+      <span id="calcStatusText" style="font-size:10px;">Ready</span>
+    </div>
+  </div>
+
+  
+  <div class="agent-plan-drawer" id="agentPlanDrawer" style="display:none;">
+    <div class="apd-header">
+      <div class="apd-title">
+        <span class="apd-pulse">●</span>
+        <span id="apdTitleText" style="font-weight:700;">Autonomous Agent Plan</span>
+        <span class="apd-badge" id="apdStatusBadge">RUNNING</span>
+      </div>
+      <div class="apd-controls">
+        <button type="button" class="apd-btn primary" id="btnApdRunPlan" style="background:#10B981;color:#fff;font-weight:700;" title="Run 10-Stage Autonomous Agent Pipeline">▶ Run Plan</button>
+        <button type="button" class="apd-btn" id="btnApdOpenVisualDashboard" onclick="if(typeof openAmiyoReportVisualizations==='function')openAmiyoReportVisualizations();" style="background:rgba(16,185,129,0.14);color:#059669;font-weight:700;border:1.5px solid #10B981;" title="Directly Open Amiyo 6-Chart Visual Dashboard">📊 Visual Dashboard</button>
+        <button type="button" class="apd-btn" id="btnApdPause" title="Pause / Resume Execution">⏸ Pause</button>
+        <button type="button" class="apd-btn" id="btnApdStop" title="Stop Execution">⏹ Stop</button>
+        <button type="button" class="apd-btn" id="btnApdUndo" title="Undo Last Step">↺ Undo</button>
+        <button type="button" class="apd-btn primary" id="btnApdCheckpoint" title="Capture Rollback Checkpoint">💾 Checkpoint</button>
+        <button type="button" class="apd-btn" id="btnApdRestore" title="Restore Checkpoint">⟲ Restore</button>
+        <button type="button" class="apd-close" id="btnApdClose" title="Hide Drawer">×</button>
+      </div>
+    </div>
+    <div class="apd-steps-stream" id="apdStepsStream"></div>
+  </div>
+
+  
+  <div class="workspace-body" id="workspaceBody">
+
+    
+    <aside class="nav-sidebar" id="navSidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title"><span>📂</span> <span>WORKSPACE</span></div>
+        <button type="button" class="sidebar-toggle-btn" id="btnToggleSidebar" title="Toggle Sidebar">⇹</button>
+      </div>
+      <div class="sidebar-tabs">
+        <button type="button" class="s-tab-btn active" data-tab="sheets" id="stabSheets" title="Worksheets">Sheets</button>
+        <button type="button" class="s-tab-btn" data-tab="tables" id="stabTables" title="Database Tables">Tables</button>
+        <button type="button" class="s-tab-btn" data-tab="database" id="stabDatabase" title="Relational Database">Database</button>
+        <button type="button" class="s-tab-btn" data-tab="views" id="stabViews" title="Multi-View Switcher">Views</button>
+        <button type="button" class="s-tab-btn" data-tab="charts" id="stabCharts" title="Charts & Visuals">Charts</button>
+        <button type="button" class="s-tab-btn" data-tab="dashboards" id="stabDashboards" title="Executive Dashboards">Dashboards</button>
+        <button type="button" class="s-tab-btn" data-tab="scenarios" id="stabScenarios" title="What-If Scenarios">Scenarios</button>
+        <button type="button" class="s-tab-btn" data-tab="workflows" id="stabWorkflows" title="Automation Pipelines">Workflows</button>
+        <button type="button" class="s-tab-btn" data-tab="apps" id="stabApps" title="Generated Applications">Apps</button>
+        <button type="button" class="s-tab-btn" data-tab="history" id="stabHistory" title="Cell Time Machine & Audit">History</button>
+      </div>
+      <div class="sidebar-content" id="sidebarContent">
+        
+      </div>
+    </aside>
+
+    
+    <main class="grid-wrap" id="gridWrap">
+      
+      <div class="dataset-views-bar" id="datasetViewsBar">
+        <div class="dataset-views-left">
+          <button type="button" class="view-tab-btn active" data-view="grid" id="vtabGrid"><span>▦</span> Sheet Grid</button>
+          <button type="button" class="view-tab-btn" data-view="database" id="vtabDatabase"><span>🗄</span> Table</button>
+          <button type="button" class="view-tab-btn" data-view="record" id="vtabRecord"><span>🗃</span> Record</button>
+          <button type="button" class="view-tab-btn" data-view="form" id="vtabForm"><span>📝</span> Form</button>
+          <button type="button" class="view-tab-btn" data-view="kanban" id="vtabKanban"><span>📋</span> Kanban</button>
+          <button type="button" class="view-tab-btn" data-view="calendar" id="vtabCalendar"><span>📅</span> Calendar</button>
+          <button type="button" class="view-tab-btn" data-view="timeline" id="vtabTimeline"><span>⏳</span> Timeline</button>
+          <button type="button" class="view-tab-btn" data-view="graphing" id="vtabGraphing"><span>📈</span> Chart & 3D</button>
+          <button type="button" class="view-tab-btn" data-view="dashboard" id="vtabDashboard"><span>📊</span> Dashboard</button>
+        </div>
+        <div class="dataset-views-actions">
+          <button type="button" class="view-action-btn" id="btnWhatIfStudio" title="What-If Scenarios, Goal Seek & Monte Carlo">🎲 What-If Studio</button>
+          <button type="button" class="view-action-btn" id="btnQueryStudio" title="SQL & Relational Query Engine">🔍 Query Studio</button>
+          <button type="button" class="view-action-btn" id="btnBuildAnythingModal" title="Build Anything Application Generator">🏗 Build</button>
+          <button type="button" class="view-action-btn" id="btnLineageModal" title="Where did this number come from?">🌿 Lineage</button>
+          <button type="button" class="view-action-btn" id="btnHealthScore" title="Dataset Quality & Health Center">🩺 Health: <b id="lblTopHealthScore">100%</b></button>
+          <button type="button" class="view-hide-btn" id="btnHideViewsBar" title="Hide Views Bar (Full Screen Grid)">✕</button>
+        </div>
+      </div>
+
+      
+      <button type="button" class="view-unhide-btn" id="btnUnhideViewsBar" title="Show Views Bar (Sheet Grid, Table, Kanban & Tools)" style="display:none;">
+        <span class="unhide-icon">➕</span>
+        <span class="unhide-text">Views</span>
+      </button>
+
+      
+      <div class="dataset-view-container active" id="sheetViewContainer" style="display:flex;flex-direction:column;flex:1;overflow:auto;position:relative;width:100%;height:calc(100% - 44px);">
+        <table class="sheet" id="sheet"></table>
+        <div class="fill-handle" id="fillHandle"></div>
+      </div>
+
+      
+      <div class="dataset-view-container" id="databaseViewContainer" style="display:none;flex-direction:column;flex:1;overflow:auto;padding:16px;width:100%;height:calc(100% - 44px);"></div>
+
+      
+      <div class="dataset-view-container" id="recordViewContainer" style="display:none;flex-direction:column;flex:1;overflow:auto;padding:24px;width:100%;height:calc(100% - 44px);"></div>
+
+      
+      <div class="dataset-view-container" id="formViewContainer" style="display:none;flex-direction:column;flex:1;overflow:auto;padding:24px;align-items:center;width:100%;height:calc(100% - 44px);"></div>
+
+      
+      <div class="dataset-view-container" id="kanbanViewContainer" style="display:none;flex-direction:column;flex:1;overflow:auto;padding:16px;width:100%;height:calc(100% - 44px);"></div>
+
+      
+      <div class="dataset-view-container" id="calendarViewContainer" style="display:none;flex-direction:column;flex:1;overflow:auto;padding:16px;width:100%;height:calc(100% - 44px);"></div>
+
+      
+      <div class="dataset-view-container" id="timelineViewContainer" style="display:none;flex-direction:column;flex:1;overflow:auto;padding:16px;width:100%;height:calc(100% - 44px);"></div>
+
+      
+      <div class="dataset-view-container" id="graphingLabContainer" style="display:none;flex-direction:column;flex:1;overflow:auto;padding:16px;width:100%;height:calc(100% - 44px);"></div>
+
+      
+      <div class="dataset-view-container" id="dashboardStudioContainer" style="display:none;flex-direction:column;flex:1;overflow:auto;padding:16px;width:100%;height:calc(100% - 44px);"></div>
+    </main>
+
+    
+    <div class="chat-resizer" id="chatResizer" title="Drag left/right to resize AMIYO Chat"></div>
+
+    
+    <aside class="chat-panel" id="amiyoChatPanel">
+      
+      <div class="chat-header">
+        <div class="chat-brand-row">
+          <div class="chat-brand-title">
+            <span class="chat-brand-logo">✨</span>
+            <div class="chat-brand-text">
+              <span class="brand-name">COSMOS</span>
+              
+            </div>
+          </div>
+          <div class="chat-window-controls">
+            <button type="button" class="c-win-btn" id="btnChatDockLeft" title="Dock Chat Left">⇤</button>
+            <button type="button" class="c-win-btn" id="btnChatDockRight" title="Dock Chat Right">⇥</button>
+            <button type="button" class="c-win-btn" id="btnChatFloat" title="Floating Window Mode">⧉</button>
+            <button type="button" class="c-win-btn" id="btnChatFullscreen" title="Full Screen Chat">⛶</button>
+            <button type="button" class="c-win-btn close" id="btnChatCollapse" title="Collapse Chat Panel">×</button>
+          </div>
+        </div>
+
+        
+        <div class="sidebar-tabs" id="intelTabs" style="margin-bottom:6px;background:var(--paper);border-radius:6px;border:1px solid var(--line);">
+            <button type="button" class="s-tab-btn active" data-intel-tab="chat" id="itabChat">Chat</button>
+            <button type="button" class="s-tab-btn" data-intel-tab="agent" id="itabAgent">Agent</button>
+            <button type="button" class="s-tab-btn" data-intel-tab="formula" id="itabFormula">Formula</button>
+            <button type="button" class="s-tab-btn" data-intel-tab="analyze" id="itabAnalyze">Analyze</button>
+            <button type="button" class="s-tab-btn" data-intel-tab="build" id="itabBuild">Build</button>
+            <button type="button" class="s-tab-btn" data-intel-tab="sources" id="itabSources">Sources</button>
+            <button type="button" class="s-tab-btn" data-intel-tab="actions" id="itabActions">Actions</button>
+          </div>
+          <div class="chat-context-card" id="chatContextCard" style="display:none !important" hidden>
+          <div class="chat-context-header">
+            <span>I can see:</span>
+            <span class="chat-context-sync-pulse" title="Synchronized with active sheet">● Live</span>
+          </div>
+          <div class="chat-context-grid">
+            <div class="ctx-item-pill">Book: <b id="ctxWbName">Book 1</b></div>
+            <div class="ctx-item-pill">Sheet: <b id="ctxSheetName">Sheet 1</b></div>
+            <div class="ctx-item-pill">Active: <b id="aiActiveCell">A1</b></div>
+            <div class="ctx-item-pill">Selected: <b id="aiActiveRange"><span id="ctxSelRange">A1</span></b></div>
+            <div class="ctx-item-pill">Formulas: <b id="ctxFormulasCount">0</b></div>
+            <div class="ctx-item-pill">Action: <b id="ctxLastAction">Ready</b></div>
+          </div>
+        </div>
+
+        
+        <div class="chat-mode-bar">
+          <select class="chat-mode-dropdown" id="chatModeSelect" title="Chat Intent Mode">
+            <option value="ask">Ask</option>
+            <option value="edit" selected>Edit Sheet</option>
+            <option value="formula">Formula</option>
+            <option value="analyze">Analyze</option>
+            <option value="chart">Chart</option>
+            <option value="dashboard">Dashboard</option>
+            <option value="build">Build</option>
+            <option value="research">Research</option>
+            <option value="agent">Agent</option>
+          </select>
+          <button type="button" class="chat-btn-sub" id="btnNewChat" title="Start a new chat conversation without clearing workbook data">+ New Chat</button>
+          <button type="button" class="chat-btn-sub" id="btnChatHistoryList" title="Chat Conversations">💬 ▾</button>
+          <button type="button" class="chat-btn-sub" id="btnOpenAuditLog" title="AI Audit Log & History">📜 Audit</button>
+          <button type="button" class="chat-btn-sub" id="btnChatSettingsModal" title="AI Settings">⚙</button>
+        </div>
+      </div>
+
+      
+      <div class="chat-messages" id="chatMessages">
+        
+        <div class="chat-bubble amiyo" id="chatWelcomeBubble">
+          <div class="chat-bubble-meta"><span>COSMOS</span><span>Now</span></div>
+          <div>Hello! I am <strong>Sheet Omega Intelligence</strong>. I can answer questions, generate formulas, analyze datasets, build SVG charts, and execute multi-step spreadsheet operations.</div>
+          <div class="smart-suggestions">
+            <div class="smart-sug-title">Smart Suggestions</div>
+            <div class="smart-sug-chips">
+              <span class="sug-chip" data-cmd="Analyze this sheet">✨ Analyze this sheet</span>
+              <span class="sug-chip" data-cmd="Create a chart from the data">📊 Create a chart</span>
+              <span class="sug-chip" data-cmd="Find all formula errors">ƒx Find formula errors</span>
+              <span class="sug-chip" data-cmd="Clean this dataset">🧹 Clean the data</span>
+              <span class="sug-chip" data-cmd="Create a dashboard from this workbook">📈 Create a dashboard</span><span class="sug-chip" data-cmd="Run business report pipeline">🚀 Run business report</span><span class="sug-chip" data-cmd="what can you do">💡 What can you do?</span>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="action-preview-card" id="aiPreviewCard" style="display:none;">
+          <div class="ap-title">
+            <span>AMIYO ACTION PREVIEW</span>
+            <span id="apConfidenceBadge" style="font-size:10px;padding:2px 4px;border-radius:3px;background:var(--amber);color:#fff;">CONFIRM</span>
+          </div>
+          <div class="ap-row"><span class="ap-label">Action:</span><span class="ap-val" id="apAction">-</span></div>
+          <div class="ap-row"><span class="ap-label">Source:</span><span class="ap-val" id="apSource">-</span></div>
+          <div class="ap-row"><span class="ap-label">Target:</span><span class="ap-val" id="apTarget">-</span></div>
+          <div class="ap-row"><span class="ap-label">Formula:</span><span class="ap-val" id="apFormula">-</span></div>
+          <div class="ap-row"><span class="ap-label">Expected:</span><span class="ap-val" id="apResult">-</span></div>
+          <div class="ap-actions">
+            <button type="button" class="ap-btn apply" id="btnApApply">Apply</button>
+            <button type="button" class="ap-btn edit" id="btnApEdit">Edit</button>
+            <button type="button" class="ap-btn cancel" id="btnApCancel">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="slash-popup" id="slashPopup">
+        <div class="slash-item" data-cmd="/formula"><b>/formula</b> <span>Generate or debug formula</span></div>
+        <div class="slash-item" data-cmd="/analyze"><b>/analyze</b> <span>Analyze data & detect outliers</span></div>
+        <div class="slash-item" data-cmd="/chart"><b>/chart</b> <span>Generate native SVG chart</span></div>
+        <div class="slash-item" data-cmd="/format"><b>/format</b> <span>Format column or selection</span></div>
+        <div class="slash-item" data-cmd="/clean"><b>/clean</b> <span>Deduplicate and clean data</span></div>
+        <div class="slash-item" data-cmd="/dashboard"><b>/dashboard</b> <span>Generate executive KPI dashboard</span></div>
+        <div class="slash-item" data-cmd="/explain"><b>/explain</b> <span>Explain formula step-by-step</span></div>
+        <div class="slash-item" data-cmd="/errors"><b>/errors</b> <span>Find and fix formula errors</span></div>
+        <div class="slash-item" data-cmd="/sort"><b>/sort</b> <span>Sort selection A-Z or Z-A</span></div>
+        <div class="slash-item" data-cmd="/filter"><b>/filter</b> <span>Toggle column filters</span></div>
+        <div class="slash-item" data-cmd="/sum"><b>/sum</b> <span>Calculate sum of range</span></div>
+        <div class="slash-item" data-cmd="/average"><b>/average</b> <span>Calculate average of range</span></div>
+      </div>
+
+      
+      <div class="chat-input-container">
+        
+        <input type="file" id="chatFileInput" accept=".csv,.xlsx,.tsv,.json,.txt" style="display:none;">
+        <div class="chat-input-box">
+          <textarea class="chat-textarea" id="aiPromptInput" placeholder="Ask AMIYO about your spreadsheet, type formulas, or /command..."></textarea>
+          <div class="chat-input-actions">
+            <button type="button" class="chat-act-btn" id="btnAttachFile" title="Attach CSV, TSV, JSON, TXT, XLSX">📎</button>
+            <button type="button" class="chat-act-btn" id="btnVoiceInput" title="Voice Dictation (Web Speech API)">🎤</button>
+            <button type="button" class="chat-send-btn" id="btnAiExecute" title="Send (Enter)">➤</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  
+  <div class="tabbar" id="tabbar"></div>
+
+  
+  
+  <div class="statusbar" id="excelStatusBar">
+    <div class="stat-pill-ready" id="statModeStatus">READY</div>
+    <div style="font-size:11px;">Cell: <b id="statCell" style="font-family:'IBM Plex Mono',monospace;">A1</b></div>
+    <div style="font-size:11px;">Range: <b id="statRef" style="font-family:'IBM Plex Mono',monospace;">A1</b></div>
+    
+    
+    <div class="stat-agg-pill" id="statAvgBox" title="Average of selected numeric cells">Avg: <b id="statAvg">0</b></div>
+    <div class="stat-agg-pill" id="statCountBox" title="Non-empty cell count">Count: <b id="statCount">0</b></div>
+    <div class="stat-agg-pill" id="statNumCountBox" title="Numeric cell count">Num Count: <b id="statNumCount">0</b></div>
+    <div class="stat-agg-pill" id="statMinBox" title="Minimum value">Min: <b id="statMin">0</b></div>
+    <div class="stat-agg-pill" id="statMaxBox" title="Maximum value">Max: <b id="statMax">0</b></div>
+    <div class="stat-agg-pill" id="statSumBox" title="Sum of selected numeric cells">Sum: <b id="statSum">0</b></div>
+
+    <div class="stat-spacer" style="margin-left:auto;">
+      <span id="statGridDim" style="font-size:10px;color:var(--text-muted);">16 × 40</span>
+    </div>
+
+    
+    <div class="stat-zoom-controls">
+      <button type="button" class="zoom-step-btn" id="btnZoomStepOut" title="Zoom Out (Ctrl+Minus)">−</button>
+      <input type="range" class="zoom-slider-range" id="gridZoomSlider" min="50" max="200" step="5" value="100" title="Spreadsheet Zoom Slider (50% - 200%)">
+      <button type="button" class="zoom-step-btn" id="btnZoomStepIn" title="Zoom In (Ctrl+Plus)">+</button>
+      <span class="zoom-val-tag" id="zoomValDisplay">100%</span>
+    </div>
+  </div>
+
+  
+  
+  <div id="colFilterMenu">
+    <div style="font-weight:700;font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;">
+      <span id="filterColTitle">Column Filter</span>
+      <span style="cursor:pointer;font-size:14px;" id="btnCloseColFilter">×</span>
+    </div>
+    <div class="filter-menu-item" id="btnFilterSortAsc">
+      <span>↑</span><span>Sort A to Z (Smallest to Largest)</span>
+    </div>
+    <div class="filter-menu-item" id="btnFilterSortDesc">
+      <span>↓</span><span>Sort Z to A (Largest to Smallest)</span>
+    </div>
+    <div class="filter-menu-item" id="btnFilterClearCol">
+      <span>⨯</span><span>Clear Filter from this column</span>
+    </div>
+    <div class="filter-menu-sep"></div>
+    <div class="filter-cond-box">
+      <select id="filterCondOp" class="filter-search-box" aria-label="Filter by condition">
+        <option value="">Filter by condition: None (use list)</option>
+        <option value="eq">Equals…</option>
+        <option value="ne">Does not equal…</option>
+        <option value="contains">Text contains…</option>
+        <option value="notcontains">Does not contain…</option>
+        <option value="starts">Begins with…</option>
+        <option value="gt">Greater than…</option>
+        <option value="gte">Greater than or equal…</option>
+        <option value="lt">Less than…</option>
+        <option value="lte">Less than or equal…</option>
+        <option value="between">Between…</option>
+        <option value="above">Above average</option>
+        <option value="below">Below average</option>
+        <option value="top10">Top 10 items</option>
+        <option value="color">Cell Fill Color…</option>
+        <option value="fontcolor">Font Color…</option>
+        <option value="thismonth">Date: This Month</option>
+        <option value="thisquarter">Date: This Quarter</option>
+        <option value="thisyear">Date: This Year</option>
+      </select>
+      <div id="filterCondInputs" style="display:none;gap:4px;">
+        <input type="text" class="filter-search-box" id="filterCondVal1" placeholder="Value">
+        <input type="text" class="filter-search-box" id="filterCondVal2" placeholder="Max" style="display:none;">
+      </div>
+    </div>
+    <input type="text" class="filter-search-box" id="filterSearchBox" placeholder="Search unique values...">
+    <div class="filter-values-container" id="filterValuesList">
+      
+    </div>
+    <div class="filter-actions-row">
+      <button type="button" class="fr-btn" id="btnFilterInvert" title="Invert checked filter items">⇄ Invert</button>
+      <button type="button" class="fr-btn" id="btnFilterCancel">Cancel</button>
+      <button type="button" class="fr-btn primary" id="btnFilterApply">OK</button>
+    </div>
+  </div>
+
+  <div id="sheetTabCtxMenu" role="menu" aria-label="Sheet options" style="display:none;"></div>
+
+  
+  <div id="findReplaceModal">
+    <div class="fr-header" id="findReplaceHeader">
+      <div class="fr-title"><span>🔍</span><span>Find and Replace</span></div>
+      <button type="button" class="fr-close-btn" id="btnFrClose">×</button>
+    </div>
+    <div class="fr-tabs-bar">
+      <button type="button" class="fr-tab-btn active" id="frTabFind">Find</button>
+      <button type="button" class="fr-tab-btn" id="frTabReplace">Replace</button>
+    </div>
+    <div class="fr-body">
+      <div class="fr-input-group">
+        <label class="fr-label" for="frFindInput">Find what:</label>
+        <input type="text" class="fr-input" id="frFindInput" placeholder="Enter text or number to find...">
+      </div>
+      <div class="fr-input-group" id="frReplaceGroup" style="display:none;">
+        <label class="fr-label" for="frReplaceInput">Replace with:</label>
+        <input type="text" class="fr-input" id="frReplaceInput" placeholder="Enter replacement value...">
+      </div>
+      <div class="fr-options-row" style="flex-wrap:wrap;">
+        <label><input type="checkbox" id="frOptMatchCase"> Match case</label>
+        <label><input type="checkbox" id="frOptMatchEntire"> Match entire cell</label>
+        <label><input type="checkbox" id="frOptInFormulas"> Search formulas</label>
+        <label><input type="checkbox" id="frOptWildcards"> Wildcards (* ?)</label>
+        <label><input type="checkbox" id="frOptRegex"> Regex</label>
+        <label><input type="checkbox" id="frOptSelOnly"> Selection only</label>
+      </div>
+      <div class="fr-status-msg" id="frStatusMsg"></div>
+      <div class="fr-btn-row">
+        <button type="button" class="fr-btn primary" id="btnFrFindNext">Find Next</button>
+        <button type="button" class="fr-btn" id="btnFrFindPrev">Find Prev</button>
+        <button type="button" class="fr-btn" id="btnFrReplace" style="display:none;">Replace</button>
+        <button type="button" class="fr-btn" id="btnFrReplaceAll" style="display:none;">Replace All</button>
+        <button type="button" class="fr-btn" id="btnFrCancel">Close</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="cellCommentNote">
+    <div class="note-author"><span id="noteAuthorName">USER</span><span id="noteDateStamp">TODAY</span></div>
+    <div id="noteContentText">Comment text goes here</div>
+  </div>
+
+  
+  <div class="modal-overlay" id="commentEditorModal" style="display:none;z-index:100015;">
+    <div class="modal-dialog" style="max-width:380px;">
+      <div class="modal-header">
+        <div class="modal-title" id="commentModalTitle">📝 Add Note</div>
+        <button type="button" class="modal-close" id="btnCommentModalClose">×</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:11px;color:var(--text-muted);">Attaching note to cell <b id="commentTargetCell">A1</b>:</div>
+        <textarea id="commentTextInput" rows="4" style="width:100%;border:1px solid var(--line);border-radius:6px;padding:8px;font-family:inherit;font-size:12px;background:var(--cream);color:var(--text);" placeholder="Type cell comment or audit note..." maxlength="2000"></textarea>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);"><span>Ctrl+Enter = save · Esc = cancel</span><span id="commentCharCount">0 / 2000</span></div>
+      </div>
+      <div class="modal-footer" style="display:flex;justify-content:space-between;">
+        <button type="button" class="modal-btn" id="btnDeleteComment" style="color:var(--danger);border-color:var(--danger);display:none;">Delete Note</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="modal-btn" id="btnCancelComment">Cancel</button>
+          <button type="button" class="modal-btn primary" id="btnSaveComment">Save Note</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctx-menu" id="ctxMenu">
+    <div class="ctx-item" data-action="cut">Cut <span>Ctrl+X</span></div>
+    <div class="ctx-item" data-action="copy">Copy <span>Ctrl+C</span></div>
+    <div class="ctx-item" data-action="paste">Paste <span>Ctrl+V</span></div>
+    <div class="ctx-item" data-action="pasteValues">Paste values only</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" data-action="explain">Explain this formula</div>
+    <div class="ctx-item" data-action="tracePrec">Trace Precedents</div>
+    <div class="ctx-item" data-action="traceDep">Trace Dependents</div>
+    <div class="ctx-item" data-action="debugCell">Check for errors / Debug</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" data-action="insertRow">Insert Row Above</div>
+    <div class="ctx-item" data-action="insertCol">Insert Column Left</div>
+    <div class="ctx-item" data-action="deleteRow">Delete Row</div>
+    <div class="ctx-item" data-action="deleteCol">Delete Column</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" data-action="clear">Clear Contents <span>Del</span></div>
+
+    <div class="ctx-item" data-action="addComment">📝 Insert / Edit Note</div>
+    <div class="ctx-item" data-action="deleteComment">⨯ Delete Note</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" data-action="freezeTop">📌 Freeze Top Row</div>
+    <div class="ctx-item" data-action="freezeCol">📌 Freeze Column A</div>
+    <div class="ctx-item" data-action="unfreeze">Unfreeze Panes</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" data-action="filterValue">Filter by Cell Value</div>
+    <div class="ctx-item" data-action="cfRules">✨ Conditional formatting rules…</div>
+
+  </div>
+
+  
+  
+  <div class="modal-overlay" id="fxModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <span class="modal-title">Functions Reference (110+ Built-in)</span>
+        <button type="button" class="modal-close" id="fxModalClose">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="fxSearchInput" placeholder="Search function by name or category (e.g. SUM, PMT, MATRIX)..." style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:12px;font-family:inherit;">
+        <div id="fxCardsList" style="display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="chartModal">
+    <div class="modal-dialog" style="max-width:700px;">
+      <div class="modal-head">
+        <span class="modal-title">Interactive Chart Engine</span>
+        <button type="button" class="modal-close" id="chartModalClose">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:12px;margin-bottom:12px;">
+          <select id="chartTypeSelect" class="tb-select" style="flex:1;">
+            <option value="column">Column Chart</option>
+            <option value="bar">Bar Chart</option>
+            <option value="line">Line Chart</option>
+            <option value="area">Area Chart</option>
+            <option value="pie">Pie Chart</option>
+            <option value="doughnut">Doughnut Chart</option>
+            <option value="scatter">Scatter Plot</option>
+          </select>
+          <input type="text" id="chartRangeInput" class="tb-select" placeholder="Range e.g. A1:B10" style="flex:1;">
+          <button type="button" class="tb-btn primary" id="btnRenderChart">Render Chart</button>
+        </div>
+        <div id="chartPreviewContainer" style="width:100%;height:320px;background:var(--cream);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+          <span style="color:var(--text-muted);">Select data range and click Render Chart</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  
+  
+  <div class="modal-overlay" id="daModal">
+    <div class="modal-dialog da-dialog">
+      <div class="modal-head">
+        <span class="modal-title">📊 Data Analysis Studio</span>
+        <button type="button" class="modal-close" id="daClose">×</button>
+      </div>
+      <div class="da-bar">
+        <span style="font-size:12px;font-weight:600;">Sheet:</span>
+        <select id="daSheetSel"></select>
+        <span style="font-size:12px;font-weight:600;">Scope:</span>
+        <select id="daScope"><option value="sheet">Whole sheet</option><option value="selection">Selected cells only</option></select>
+        <button type="button" class="tb-btn" id="daRefresh">↻ Refresh</button>
+        <span id="daMeta" style="font-size:12px;opacity:.75;"></span>
+      </div>
+      <div class="da-bar" style="padding-top:0;">
+        <span style="font-size:12px;font-weight:600;">Filter rows:</span>
+        <select id="daFCol"><option value="-1">(no filter)</option></select>
+        <select id="daFOp"><option value="eq">equals</option><option value="ne">not equal</option><option value="contains">contains</option><option value="gt">greater than</option><option value="lt">less than</option></select>
+        <input type="text" id="daFVal" placeholder="value…" style="width:130px;">
+        <button type="button" class="tb-btn" id="daFApply">Apply</button>
+        <button type="button" class="tb-btn" id="daFClear">Clear</button>
+      </div>
+      <div class="da-tabs" id="daTabs"></div>
+      <div class="da-ctl" id="daControls"></div>
+      <div class="da-body" id="daResult"></div>
+      <div class="modal-foot" style="flex-wrap:wrap;gap:6px;">
+        <button type="button" class="tb-btn" id="daInsert" style="background:var(--teal-deep, #0f766e);color:#fff;border:none;font-weight:600;">➕ Insert into new sheet</button>
+        <button type="button" class="tb-btn" id="daCsv">⬇ CSV</button>
+        <button type="button" class="tb-btn" id="daCopy">📋 Copy</button>
+        <button type="button" class="tb-btn" id="daReport">📄 Download report</button>
+        <button type="button" class="tb-btn" id="daCloseFoot">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="debugModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <span class="modal-title" id="debugModalTitle">Formula Debugger & Tracing</span>
+        <button type="button" class="modal-close" id="debugModalClose">×</button>
+      </div>
+      <div class="modal-body" id="debugModalBody"></div>
+      <div class="modal-foot" id="debugModalFoot">
+        <button type="button" class="tb-btn" id="btnDebugClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="tplModal">
+    <div class="modal-dialog" style="max-width:1120px; width:95vw; max-height:90vh; display:flex; flex-direction:column; border-radius:12px; box-shadow:var(--shadow-lg); background:var(--paper); border:1px solid var(--line); overflow:hidden;">
+      <div class="modal-head" style="border-bottom:1px solid var(--line); padding:14px 20px; background:var(--paper); display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="modal-title" style="font-size:16.5px; font-weight:700; color:var(--text);">✨ 300+ Amiyo Cursor Spreadsheet Templates Library</span>
+            <span id="tplCountBadge" style="background:var(--teal-soft); color:var(--teal-deep); font-size:11px; font-weight:700; padding:3px 9px; border-radius:12px;">323 Templates</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+            Production Workspaces across 16 Professional Domains — 1-Click Instant Load or Amiyo Autonomous Cursor Tour
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="tplModalClose" style="font-size:22px; width:32px; height:32px; border-radius:6px; cursor:pointer; display:flex; align-items:center; justify-content:center;">×</button>
+      </div>
+
+      
+      <div style="padding:12px 20px 10px 20px; border-bottom:1px solid var(--line-soft); background:var(--paper); display:flex; flex-direction:column; gap:8px;">
+        <input type="search" id="tplSearchInput" placeholder="🔍 Search 323+ templates by title, domain, keywords, formula (e.g. P&L, DCF, GPA, Railway, Hospital, POS, Tax)..." style="width:100%; padding:9px 14px; border-radius:8px; border:1px solid var(--line); background:var(--cream); font-size:13px; color:var(--text); outline:none; font-family:inherit;">
+        <label class="amiyo-sample-toggle" title="Off = only column headings are created. On = also add sample rows." style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;user-select:none;white-space:nowrap;"><input type="checkbox" class="amiyo-sample-rows-cb" style="width:16px;height:16px;margin:0;"> Include sample rows (off = headings only)</label>
+        <div id="tplDomainChips" style="display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; white-space:nowrap; scrollbar-width:thin;">
+          
+        </div>
+      </div>
+
+      
+      <div class="modal-body" id="tplModalBody" style="flex:1; overflow-y:auto; padding:16px 20px; display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:14px; background:var(--cream);">
+        
+      </div>
+
+      
+      <div class="modal-foot" style="border-top:1px solid var(--line); padding:10px 20px; display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-muted); background:var(--paper);">
+        <span>🤖 Powered by <strong>Amiyo Autonomous Cursor Controller</strong> • Zero-Random-Data Policy Guaranteed</span>
+        <button type="button" class="tb-btn" id="tplModalCloseBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="testModal">
+    <div class="modal-dialog" style="max-width:650px;">
+      <div class="modal-head">
+        <span class="modal-title">⚡ Automated Self-Test Suite</span>
+        <button type="button" class="modal-close" id="testModalClose">×</button>
+      </div>
+      <div class="modal-body" style="max-height:60vh;">
+        <div id="testOutputArea" style="font-family:'IBM Plex Mono',monospace;font-size:12px;white-space:pre-wrap;background:var(--cream);padding:12px;border-radius:8px;border:1px solid var(--line);">Running test suite...</div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="tb-btn primary" id="btnRunTestsAgain">Re-run Tests</button>
+      </div>
+    </div>
+  </div>
+
+  
+  
+  <div class="modal-overlay" id="cfManagerModal" role="dialog" aria-modal="true" aria-labelledby="cfTitle" style="z-index:230;">
+    <div class="modal-dialog" style="max-width:720px;">
+      <div class="modal-head">
+        <span class="modal-title" id="cfTitle">✨ Conditional formatting rules</span>
+        <button type="button" class="modal-close" id="cfClose" aria-label="Close conditional formatting rules">×</button>
+      </div>
+      <div class="modal-body" style="font-family:'Inter',system-ui,sans-serif;max-height:68vh;">
+        <div id="cfSheetLabel" style="font-size:12px;color:var(--text-muted);margin-bottom:8px;"></div>
+        <div id="cfListHost" role="list"></div>
+        <div id="cfEditorHost" style="display:none;"></div>
+      </div>
+      <div class="modal-foot" id="cfFooterList" style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="tb-btn primary" id="cfNew">+ New rule</button>
+          <button type="button" class="tb-btn" id="cfClearSel">Clear rules in selection</button>
+          <button type="button" class="tb-btn" id="cfClearAll" style="color:var(--danger);">Clear all rules on sheet</button>
+        </div>
+        <button type="button" class="tb-btn" id="cfDone">Done</button>
+      </div>
+      <div class="modal-foot" id="cfFooterEdit" style="display:none;gap:8px;justify-content:flex-end;">
+        <button type="button" class="tb-btn" id="cfCancel">Cancel</button>
+        <button type="button" class="tb-btn primary" id="cfSave">Save rule</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="changelogModal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+    <div class="modal-dialog" style="max-width:640px;">
+      <div class="modal-head">
+        <span class="modal-title" id="changelogTitle">📝 Changelog</span>
+        <button type="button" class="modal-close" id="changelogClose" aria-label="Close changelog">×</button>
+      </div>
+      <div class="modal-body" style="max-height:62vh;overflow:auto;">
+        <div id="changelogBody" style="font-size:13px;line-height:1.55;"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="auditModal">
+    <div class="modal-dialog" style="max-width:700px;">
+      <div class="modal-head">
+        <span class="modal-title">📜 AI Audit Log & Operation History</span>
+        <button type="button" class="modal-close" id="auditModalClose">×</button>
+      </div>
+      <div class="modal-body" id="auditModalBody" style="max-height:55vh;overflow-y:auto;">
+        <div id="auditLogList" style="display:flex;flex-direction:column;gap:8px;">No AI operations logged yet.</div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="chatSettingsModal">
+    <div class="modal-dialog" style="max-width:520px;">
+      <div class="modal-head">
+        <span class="modal-title">⚙ AMIYO Chat Intelligence Settings</span>
+        <button type="button" class="modal-close" id="chatSettingsModalClose">×</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <label for="settingExecMode" style="display:block;font-weight:600;margin-bottom:4px;">AI Execution Mode:</label>
+          <select id="settingExecMode" class="tb-select" style="width:100%;">
+            <option value="suggest">Suggest only (Review all actions)</option>
+            <option value="confirm" selected>Confirm actions (Standard safe mode)</option>
+            <option value="auto">Automatic safe actions</option>
+          </select>
+        </div>
+        <div>
+          <label for="settingResponseStyle" style="display:block;font-weight:600;margin-bottom:4px;">Response Style:</label>
+          <select id="settingResponseStyle" class="tb-select" style="width:100%;">
+            <option value="concise">Concise (Direct answers & formulas)</option>
+            <option value="balanced" selected>Balanced (Explanations & formulas)</option>
+            <option value="detailed">Detailed (Deep analysis & tutorials)</option>
+          </select>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+          <label for="settingShowFormulas" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="settingShowFormulas" checked> Show generated Excel formulas in chat
+          </label>
+          <label for="settingShowPlans" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="settingShowPlans" checked> Show multi-step execution plans before applying
+          </label>
+          <label for="settingAutoSelectRef" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="settingAutoSelectRef" checked> Auto-select referenced cells in spreadsheet
+          </label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="tb-btn primary" id="btnSaveChatSettings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="chatHistoryModal">
+    <div class="modal-dialog" style="max-width:550px;">
+      <div class="modal-head">
+        <span class="modal-title">💬 Chat Conversations & Sessions</span>
+        <button type="button" class="modal-close" id="chatHistoryModalClose">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <input type="text" id="chatConvSearch" placeholder="Search conversations..." class="tb-select" style="flex:1;margin-right:8px;">
+          <button type="button" class="tb-btn primary" id="btnModalNewChat">+ New Chat</button>
+        </div>
+        <div id="chatConvList" style="display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow-y:auto;">
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="whatIfModal">
+    <div class="modal-dialog" style="max-width:840px;">
+      <div class="modal-head">
+        <span class="modal-title">🎲 What-If & Simulation Studio (Goal Seek, Monte Carlo, Sensitivity)</span>
+        <button type="button" class="modal-close" id="whatIfModalClose">×</button>
+      </div>
+      <div class="modal-body" style="max-height:75vh;overflow-y:auto;display:flex;flex-direction:column;gap:16px;">
+        <div class="sim-tabs" style="display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px;">
+          <button type="button" class="tb-btn active" id="simTabGoalSeek">Goal Seek</button>
+          <button type="button" class="tb-btn" id="simTabMonteCarlo">Monte Carlo (1K–10K Runs)</button>
+          <button type="button" class="tb-btn" id="simTabSensitivity">Sensitivity Table (1D/2D)</button>
+          <button type="button" class="tb-btn" id="simTabScenarios">Scenarios Manager</button>
+        </div>
+
+        
+        <div id="simPanelGoalSeek" class="sim-panel" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="font-size:13px;color:var(--text-muted);">
+            Numerically solves for the input value required to achieve your target formula result using the Secant method.
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label for="gsTargetCell" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Set Formula Cell (Target):</label>
+              <input type="text" id="gsTargetCell" class="tb-select" style="width:100%;" placeholder="e.g. B5" value="B5">
+            </div>
+            <div>
+              <label for="gsTargetValue" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">To Value (Goal):</label>
+              <input type="number" id="gsTargetValue" class="tb-select" style="width:100%;" placeholder="e.g. 100000" value="100000">
+            </div>
+            <div>
+              <label for="gsChangingCell" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">By Changing Input Cell:</label>
+              <input type="text" id="gsChangingCell" class="tb-select" style="width:100%;" placeholder="e.g. B1" value="B1">
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="button" class="tb-btn primary" id="btnRunGoalSeek" style="width:100%;">Solve Goal Seek</button>
+            </div>
+          </div>
+          <div id="gsResultBox" style="display:none;background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:'IBM Plex Mono',monospace;font-size:12px;"></div>
+        </div>
+
+        
+        <div id="simPanelMonteCarlo" class="sim-panel" style="display:none;flex-direction:column;gap:12px;">
+          <div style="font-size:13px;color:var(--text-muted);">
+            Runs stochastic simulations with Box-Muller normal and uniform probability distributions, computing P10, P50, P90 confidence percentiles and frequency histograms.
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;">
+            <div>
+              <label for="mcOutputCell" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Formula Output Cell:</label>
+              <input type="text" id="mcOutputCell" class="tb-select" style="width:100%;" placeholder="e.g. B5" value="B5">
+            </div>
+            <div>
+              <label for="mcIterations" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Iterations:</label>
+              <select id="mcIterations" class="tb-select" style="width:100%;">
+                <option value="1000" selected>1,000 runs (Fast)</option>
+                <option value="5000">5,000 runs (High Accuracy)</option>
+                <option value="10000">10,000 runs (Publication Grade)</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="button" class="tb-btn primary" id="btnRunMonteCarlo" style="width:100%;">Run Monte Carlo</button>
+            </div>
+          </div>
+          <div>
+            <label for="mcVarsConfig" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Input Variable Distributions (JSON config):</label>
+            <textarea id="mcVarsConfig" class="tb-select" style="width:100%;height:60px;font-family:'IBM Plex Mono',monospace;font-size:11px;">{"B1": {"type": "normal", "mean": 100, "stdev": 15}, "B2": {"type": "uniform", "min": 0.8, "max": 1.2}}</textarea>
+          </div>
+          <div id="mcResultsContainer" style="display:none;flex-direction:column;gap:10px;">
+            <div id="mcMetricsGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;"></div>
+            <canvas id="mcHistogramCanvas" width="760" height="200" style="width:100%;height:200px;background:var(--cream);border:1px solid var(--line);border-radius:8px;"></canvas>
+          </div>
+        </div>
+
+        
+        <div id="simPanelSensitivity" class="sim-panel" style="display:none;flex-direction:column;gap:12px;">
+          <div style="font-size:13px;color:var(--text-muted);">
+            Parametric multi-variable sensitivity matrix (1D or 2D parameter sweep).
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;">
+            <div>
+              <label for="sensFormulaCell" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Formula Cell:</label>
+              <input type="text" id="sensFormulaCell" class="tb-select" style="width:100%;" placeholder="e.g. B5" value="B5">
+            </div>
+            <div>
+              <label for="sensRowCell" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Row Variable Cell:</label>
+              <input type="text" id="sensRowCell" class="tb-select" style="width:100%;" placeholder="e.g. B1" value="B1">
+            </div>
+            <div>
+              <label for="sensColCell" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Col Variable Cell (2D):</label>
+              <input type="text" id="sensColCell" class="tb-select" style="width:100%;" placeholder="e.g. B2" value="B2">
+            </div>
+            <div style="grid-column:span 2;">
+              <label for="sensRowVals" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Row Values (comma separated):</label>
+              <input type="text" id="sensRowVals" class="tb-select" style="width:100%;" placeholder="e.g. 80, 90, 100, 110, 120" value="80, 90, 100, 110, 120">
+            </div>
+            <div>
+              <label for="sensColVals" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Col Values (comma separated):</label>
+              <input type="text" id="sensColVals" class="tb-select" style="width:100%;" placeholder="e.g. 0.8, 0.9, 1.0, 1.1" value="0.8, 0.9, 1.0, 1.1">
+            </div>
+          </div>
+          <button type="button" class="tb-btn primary" id="btnRunSensitivity">Compute Sensitivity Matrix</button>
+          <div id="sensResultTable" style="overflow-x:auto;max-height:260px;border:1px solid var(--line);border-radius:6px;padding:8px;"></div>
+        </div>
+
+        
+        <div id="simPanelScenarios" class="sim-panel" style="display:none;flex-direction:column;gap:12px;">
+          <div style="font-size:13px;color:var(--text-muted);">
+            Manage Base, Best, and Worst case scenarios with one-click comparative evaluation.
+          </div>
+          <div id="scenarioManagerGrid" style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" class="tb-btn primary" id="btnEvaluateScenarios">Evaluate All Scenarios</button>
+            <div id="scenariosOutputTable" style="overflow-x:auto;max-height:260px;border:1px solid var(--line);border-radius:6px;padding:8px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="queryStudioModal">
+    <div class="modal-dialog" style="max-width:850px;">
+      <div class="modal-head">
+        <span class="modal-title">🔍 Database & Relational Query Studio (SQL + Natural Language)</span>
+        <button type="button" class="modal-close" id="queryStudioModalClose">×</button>
+      </div>
+      <div class="modal-body" style="max-height:75vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
+        
+        <div style="background:var(--amber-soft);border:1px solid var(--amber);border-radius:8px;padding:12px;">
+          <label for="nlQueryInput" style="font-size:12px;font-weight:700;color:var(--amber-deep);display:block;margin-bottom:4px;">✨ Natural Language Query (Compiles to SQL):</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="nlQueryInput" class="tb-select" style="flex:1;" placeholder="e.g. Find all rows where Revenue > 50000 order by Profit desc limit 10">
+            <button type="button" class="tb-btn primary" id="btnCompileNLQuery">Compile to SQL</button>
+          </div>
+        </div>
+
+        
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label for="sqlConsoleInput" style="font-size:12px;font-weight:600;">SQL Query Console:</label>
+            <span style="font-size:11px;color:var(--text-muted);">Table names correspond to sheet tabs</span>
+          </div>
+          <textarea id="sqlConsoleInput" class="tb-select" style="width:100%;height:90px;font-family:'IBM Plex Mono',monospace;font-size:12px;">SELECT * FROM "Sheet 1" WHERE A != '' LIMIT 25</textarea>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="tb-btn primary" id="btnExecuteSQL">▶ Run SQL Query</button>
+          <button type="button" class="tb-btn" id="btnExportQueryResult">Export Result to New Sheet</button>
+          <button type="button" class="tb-btn" id="btnSuggestJoin">Auto-Suggest Table Join</button>
+        </div>
+
+        
+        <div id="sqlQueryResultArea" style="min-height:120px;max-height:280px;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px;">
+          <span style="color:var(--text-muted);font-size:12px;">Run a query to inspect records.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="healthModal">
+    <div class="modal-dialog" style="max-width:720px;">
+      <div class="modal-head">
+        <span class="modal-title">🩺 Data Quality & Health Diagnostics</span>
+        <button type="button" class="modal-close" id="healthModalClose">×</button>
+      </div>
+      <div class="modal-body" style="max-height:75vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;gap:16px;background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:14px;">
+          <div style="font-size:36px;font-weight:700;font-family:Fraunces,serif;color:var(--success);" id="modalHealthScore">100%</div>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Overall Dataset Health Score</div>
+            <div style="font-size:12px;color:var(--text-muted);" id="modalHealthSummary">Dataset integrity verified across all columns and rows.</div>
+          </div>
+        </div>
+        <div id="healthMetricsGrid" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;">
+          
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="tb-btn primary" id="btnAutoCleanDataset">✨ Auto-Clean & Standardize Dataset</button>
+          <button type="button" class="tb-btn" id="btnRefreshHealth">Re-analyze Active Sheet</button>
+        </div>
+        <div id="healthDiagnosticsLog" style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px;max-height:200px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="workflowModal">
+    <div class="modal-dialog" style="max-width:760px;">
+      <div class="modal-head">
+        <span class="modal-title">⚡ Visual Automation & Workflow Pipelines</span>
+        <button type="button" class="modal-close" id="workflowModalClose">×</button>
+      </div>
+      <div class="modal-body" style="max-height:75vh;overflow-y:auto;display:flex;flex-direction:column;gap:16px;">
+        <div style="font-size:12.5px;color:var(--text-muted);">
+          Visual 8-stage data pipeline execution with integrated event-driven trigger rules.
+        </div>
+        <div class="pipeline-flow" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span class="pipeline-pill" style="padding:6px 12px;background:var(--teal-soft);color:var(--teal);border-radius:14px;font-weight:600;font-size:11.5px;">1. IMPORT</span> ➔
+          <span class="pipeline-pill" style="padding:6px 12px;background:var(--teal-soft);color:var(--teal);border-radius:14px;font-weight:600;font-size:11.5px;">2. PROFILE</span> ➔
+          <span class="pipeline-pill" style="padding:6px 12px;background:var(--teal-soft);color:var(--teal);border-radius:14px;font-weight:600;font-size:11.5px;">3. CLEAN</span> ➔
+          <span class="pipeline-pill" style="padding:6px 12px;background:var(--teal-soft);color:var(--teal);border-radius:14px;font-weight:600;font-size:11.5px;">4. CALCULATE</span> ➔
+          <span class="pipeline-pill" style="padding:6px 12px;background:var(--teal-soft);color:var(--teal);border-radius:14px;font-weight:600;font-size:11.5px;">5. AGGREGATE</span> ➔
+          <span class="pipeline-pill" style="padding:6px 12px;background:var(--teal-soft);color:var(--teal);border-radius:14px;font-weight:600;font-size:11.5px;">6. CHART</span> ➔
+          <span class="pipeline-pill" style="padding:6px 12px;background:var(--teal-soft);color:var(--teal);border-radius:14px;font-weight:600;font-size:11.5px;">7. DASHBOARD</span> ➔
+          <span class="pipeline-pill" style="padding:6px 12px;background:var(--teal-soft);color:var(--teal);border-radius:14px;font-weight:600;font-size:11.5px;">8. VALIDATE</span>
+        </div>
+        <div style="background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:12px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Event-Driven Threshold Rules:</div>
+          <div id="workflowRulesList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="wfNewRuleCell" class="tb-select" placeholder="Cell e.g. B5" style="width:90px;">
+            <select id="wfNewRuleOp" class="tb-select">
+              <option value="<">&lt; Less than</option>
+              <option value=">">&gt; Greater than</option>
+              <option value="==">== Equal to</option>
+            </select>
+            <input type="text" id="wfNewRuleVal" class="tb-select" placeholder="Threshold e.g. 0" style="width:110px;">
+            <input type="text" id="wfNewRuleMsg" class="tb-select" placeholder="Alert Message" style="flex:1;">
+            <button type="button" class="tb-btn primary" id="btnAddWorkflowRule">+ Add Rule</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="tb-btn primary" id="btnExecutePipeline">▶ Run Pipeline & Validate Rules</button>
+        </div>
+        <div id="pipelineExecutionLog" style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px;max-height:180px;overflow-y:auto;">Ready to execute.</div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="timeMachineModal">
+    <div class="modal-dialog" style="max-width:680px;">
+      <div class="modal-head">
+        <span class="modal-title">⏳ Cell Time Machine & Provenance ("Why this result?")</span>
+        <button type="button" class="modal-close" id="timeMachineModalClose">×</button>
+      </div>
+      <div class="modal-body" style="max-height:75vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Target Cell: <b id="tmActiveCellRef">A1</b></span>
+          <button type="button" class="tb-btn primary" id="btnExplainWhy">💡 Explain Why This Result</button>
+        </div>
+        <div id="tmExplanationBox" style="display:none;background:var(--amber-soft);border:1px solid var(--amber);border-radius:8px;padding:12px;font-size:12px;"></div>
+        <div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Cell Revision History (Audit Trail):</div>
+          <div id="tmHistoryList" style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay cmd-palette-backdrop" id="cmdPaletteModal">
+    <div class="cmd-palette-modal">
+      <div class="cmd-palette-input-wrap">
+        <span class="cmd-palette-icon">🔍</span>
+        <input type="text" class="cmd-palette-input" id="cmdPaletteInput" placeholder="Type a command, tool, view, or calculation... (↑↓ to navigate, Enter to run)">
+        <span class="cmd-palette-kbd">ESC</span>
+      </div>
+      <div class="cmd-palette-results" id="cmdPaletteResults">
+        
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="lineageModal">
+    <div class="modal-dialog" style="max-width:760px;">
+      <div class="modal-head">
+        <span class="modal-title">🌿 Data Lineage ("Where did this number come from?")</span>
+        <button type="button" class="modal-close" id="lineageModalClose">×</button>
+      </div>
+      <div class="modal-body" style="max-height:75vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--cream);padding:12px;border-radius:8px;border:1px solid var(--line);">
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Investigated Output Cell</div>
+            <div style="font-size:20px;font-weight:700;font-family:Fraunces,serif;" id="lineageCellRef">A1</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Computed Value</div>
+            <div style="font-size:20px;font-weight:700;color:var(--amber-deep);" id="lineageCellValue">-</div>
+          </div>
+        </div>
+        <div id="lineageTraceTree" style="display:flex;flex-direction:column;gap:8px;">
+          
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="tb-btn" id="btnLineageAuditDeps">Audit Dependents</button>
+        <button type="button" class="tb-btn primary" id="btnLineageClose">Done</button>
+      </div>
+    </div>
+  </div>
+
+  
+  
+  
+  <canvas id="amiyoCursorTrailCanvas" style="position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:99995;"></canvas>
+  <div id="amiyoSpotlightRow" class="amiyo-spotlight-line row"></div>
+  <div id="amiyoSpotlightCol" class="amiyo-spotlight-line col"></div>
+  <div id="amiyoVimBadge" class="amiyo-vim-badge">⌨️ VIM: NORMAL [HJKL]</div>
+
+  
+  <div class="modal-overlay" id="goToCellModal" style="display:none;">
+    <div class="modal-dialog" style="max-width:420px;width:90%;">
+      <div class="modal-head" style="background:linear-gradient(135deg, #1E293B, #0F172A);color:#FFFFFF;">
+        <span class="modal-title" style="color:#FFFFFF;font-size:15px;">🚀 Go To Cell / Teleport</span>
+        <button type="button" class="modal-close" id="goToCellModalClose" style="color:#FFFFFF;">×</button>
+      </div>
+      <div class="modal-body" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+        <label for="goToCellInput" style="font-size:12px;font-weight:600;color:var(--text);">Reference or Coordinate (e.g. B10, H50, AA100):</label>
+        <input type="text" id="goToCellInput" placeholder="e.g. B10" style="padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:14px;background:var(--paper);color:var(--text);" value="A1">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="tb-btn" onclick="document.getElementById('goToCellInput').value='A1'">A1</button>
+          <button type="button" class="tb-btn" onclick="document.getElementById('goToCellInput').value='B4'">B4</button>
+          <button type="button" class="tb-btn" onclick="document.getElementById('goToCellInput').value='E10'">E10</button>
+          <button type="button" class="tb-btn" onclick="document.getElementById('goToCellInput').value='H25'">H25</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+          <button type="button" class="tb-btn" id="btnGoToCellCancel">Cancel</button>
+          <button type="button" class="tb-btn primary" id="btnGoToCellConfirm">📍 Glide & Select</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="amiyoCursorDock" class="amiyo-cursor-dock">
+    
+    <div class="amiyo-dock-head" id="amiyoDockHeader">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="amiyo-dock-pulse-dot"></span>
+        <strong style="font-size:12px;font-family:Fraunces,serif;color:var(--text);">Amiyo Cursor HUD</strong>
+        <span id="amiyoDockStatusBadge" class="amiyo-dock-badge">READY</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button type="button" id="btnAmiyoDockMinimize" class="amiyo-dock-mini-btn" title="Minimize / Expand Dock">−</button>
+        <button type="button" id="btnAmiyoDockClose" class="amiyo-dock-mini-btn" title="Close Cursor HUD">×</button>
+      </div>
+    </div>
+
+    
+    <div class="amiyo-dock-body" id="amiyoDockBody">
+      
+      <div class="amiyo-dock-row" style="background:var(--cream);padding:6px 10px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;display:flex;justify-content:space-between;">
+        <span style="color:var(--text-muted);">Active:</span>
+        <strong id="amiyoDockTargetCell" style="color:var(--teal-deep);">A1</strong>
+        <span style="color:var(--text-muted);margin-left:8px;">Pos:</span>
+        <span id="amiyoDockCoords" style="color:var(--text);">(0, 0)</span>
+      </div>
+
+      
+      <div class="amiyo-dock-controls">
+        <button type="button" id="btnDockPlayPause" class="amiyo-dock-ctrl-btn primary" title="Pause / Resume Cursor Execution">
+          <span id="dockPlayPauseIcon">⏸</span> <span id="dockPlayPauseText">Pause</span>
+        </button>
+        <button type="button" id="btnDockStop" class="amiyo-dock-ctrl-btn" title="Stop and Return Cursor to Idle">
+          ⏹ Stop
+        </button>
+        <button type="button" id="btnDockGlideNow" class="amiyo-dock-ctrl-btn" title="Glide Cursor to Active Cell">
+          📍 Glide
+        </button>
+      </div>
+
+      
+      <div class="amiyo-dock-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--text-muted);font-weight:600;margin-bottom:4px;">
+          <span>Cadence Speed:</span>
+          <span id="amiyoDockSpeedLabel" style="font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--amber-deep);">1.0x (Human)</span>
+        </div>
+        <div class="amiyo-dock-speed-pills">
+          <button type="button" class="dock-speed-pill" data-speed="0.5">0.5x</button>
+          <button type="button" class="dock-speed-pill active" data-speed="1">1.0x</button>
+          <button type="button" class="dock-speed-pill" data-speed="2">2.0x</button>
+          <button type="button" class="dock-speed-pill" data-speed="5">5.0x ⚡</button>
+        </div>
+      </div>
+
+      
+      <div class="amiyo-dock-section">
+        <div style="font-size:10.5px;color:var(--text-muted);font-weight:600;margin-bottom:4px;">Pointer Avatar & Style:</div>
+        <div class="amiyo-dock-style-picker">
+          <button type="button" class="dock-style-opt active" data-style="robot" title="Cosmos Robot Cursor">🤖 Robot</button>
+          <button type="button" class="dock-style-opt" data-style="laser" title="Electric Neon Laser Beam">⚡ Laser</button>
+          <button type="button" class="dock-style-opt" data-style="crosshair" title="Tactical Precision Reticle">🎯 Reticle</button>
+          <button type="button" class="dock-style-opt" data-style="pen" title="Executive Fountain Pen">🖋️ Pen</button>
+          <button type="button" class="dock-style-opt" data-style="dev" title="Modern Developer Terminal">👨‍💻 Dev</button>
+        </div>
+      </div>
+
+      
+      <div class="amiyo-dock-toggles">
+        <label class="dock-toggle-item" title="Toggle glowing particle trail following cursor movement">
+          <input type="checkbox" id="dockCheckTrail" checked>
+          <span>✨ Particle Trail</span>
+        </label>
+        <label class="dock-toggle-item" title="Toggle Row & Column crosshair spotlight on active cell">
+          <input type="checkbox" id="dockCheckSpotlight">
+          <span>🎯 Crosshair Spotlight</span>
+        </label>
+        <label class="dock-toggle-item" title="Amiyo Cursor glides along as you navigate cells">
+          <input type="checkbox" id="dockCheckFollow">
+          <span>👣 Follow Active Cell</span>
+        </label>
+        <label class="dock-toggle-item" title="Enable Vim HJKL navigation keys on the spreadsheet">
+          <input type="checkbox" id="dockCheckVim">
+          <span>⌨️ Vim Navigation (HJKL)</span>
+        </label>
+      </div>
+
+      
+      <div style="display:flex;gap:6px;margin-top:4px;">
+        <input type="text" id="dockTeleportInput" placeholder="Go to cell (e.g. D12)..." style="flex:1;padding:5px 8px;border:1px solid var(--line);border-radius:4px;font-family:'IBM Plex Mono',monospace;font-size:11px;background:var(--paper);color:var(--text);">
+        <button type="button" id="btnDockTeleport" class="tb-btn primary" style="font-size:11px;padding:0 10px;">Teleport</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="amiyoSheetCursor">
+    <div class="amiyo-cursor-wrap">
+      <svg id="amiyoCursorSvgPointer" class="amiyo-cursor-pointer" viewBox="0 0 24 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="amiyoCursorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F59E0B" />
+            <stop offset="100%" stop-color="#10B981" />
+          </linearGradient>
+        </defs>
+        <path id="amiyoCursorPath" d="M1.5 1.5L9.8 24.2L13.6 14.8L23 11L1.5 1.5Z" fill="url(#amiyoCursorGrad)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+      </svg>
+      <div class="amiyo-cursor-badge">
+        <span class="amiyo-badge-dot"></span>
+        <span id="amiyoCursorStatusText">🤖 Amiyo: Observing sheet...</span>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="amiyoVisionReticle">
+    <div class="amiyo-reticle-hud" id="amiyoReticleHud">B4: Current = '205'</div>
+  </div>
+  <div id="amiyoMarqueeBox"></div>
+
+  
+  <div class="modal-overlay" id="amiyoTablesModal" style="display:none;">
+    <div class="modal-dialog" style="max-width:980px;width:95%;">
+      <div class="modal-head" style="background:linear-gradient(135deg, var(--paper), var(--cream));border-bottom:1.5px solid var(--amber);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:22px;">📊</span>
+          <div>
+            <div style="font-family:Fraunces,serif;font-weight:700;font-size:18px;color:var(--text);">Amiyo 250+ Production Table Catalog</div>
+            <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--text-muted);">Instant autonomous deployment with human cursor simulation & formula intelligence</div>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="amiyoTablesModalClose">×</button>
+      </div>
+      <div class="modal-body" style="max-height:76vh;overflow-y:auto;padding:16px;">
+        
+        <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+          <input type="text" id="amiyoTableSearchInput" placeholder="🔍 Search tables: student marksheet, hospital billing…" style="flex:1 1 200px;min-width:0;padding:9px 14px;border:1.5px solid var(--line);border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--paper);color:var(--text);">
+          <span id="amiyoTableCountBadge" style="padding:8px 14px;border-radius:6px;background:var(--amber-soft);border:1px solid var(--amber);color:var(--amber-deep);font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;display:flex;align-items:center;">260 Tables</span>
+        </div>
+
+        <div style="margin-bottom:10px;"><label class="amiyo-sample-toggle" title="Off = only column headings are created. On = also add sample rows." style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;user-select:none;white-space:normal;line-height:1.3;"><input type="checkbox" class="amiyo-sample-rows-cb" style="width:16px;height:16px;margin:0;flex:none;"> Include sample rows (off = headings only)</label></div>
+        
+        <div class="amiyo-cat-pills" id="amiyoCatPills">
+          <div class="amiyo-cat-pill active" data-cat="All">All Categories (260)</div>
+          <div class="amiyo-cat-pill" data-cat="Education">🎓 Education & Marksheets (25)</div>
+          <div class="amiyo-cat-pill" data-cat="Railways & Transport">🚆 Railways & Transport (20)</div>
+          <div class="amiyo-cat-pill" data-cat="Travel & Ticketing">🎫 Travel & Ticketing (20)</div>
+          <div class="amiyo-cat-pill" data-cat="Healthcare & Hospital">🏥 Healthcare & Hospital (25)</div>
+          <div class="amiyo-cat-pill" data-cat="Retail & Products">📦 Retail & Products POS (25)</div>
+          <div class="amiyo-cat-pill" data-cat="Banking & Finance">💰 Banking & Finance (20)</div>
+          <div class="amiyo-cat-pill" data-cat="Human Resources">👥 Human Resources (20)</div>
+          <div class="amiyo-cat-pill" data-cat="Real Estate & Construction">🏢 Real Estate & Civil (20)</div>
+          <div class="amiyo-cat-pill" data-cat="Hospitality & Dining">🍽️ Hospitality & Dining (20)</div>
+          <div class="amiyo-cat-pill" data-cat="Science & Engineering">🔬 Science & Labs (20)</div>
+          <div class="amiyo-cat-pill" data-cat="IT & Cloud Operations">☁️ IT & DevOps (20)</div>
+          <div class="amiyo-cat-pill" data-cat="Sales & Marketing">📈 Sales & Marketing (20)</div>
+        </div>
+
+        
+        <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:14px;" id="amiyoTablesCatalogGrid">
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="buildAnythingModal">
+    <div class="modal-dialog" style="max-width:820px;">
+      <div class="modal-head">
+        <span class="modal-title">🏗 AMIYO "Build Anything" Application Generator</span>
+        <button type="button" class="modal-close" id="buildAnythingModalClose">×</button>
+      </div>
+      <div class="modal-body" style="max-height:75vh;overflow-y:auto;">
+        <div style="margin-bottom:14px;color:var(--text-muted);font-size:12.5px;">
+          Generate complete, professionally architected computational workspaces in 1-click. Each model includes formulas, relational lookups, dynamic arrays, conditional formatting, and dashboard views.
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:14px;" id="buildAnythingGrid">
+          <div class="tpl-card" data-bld="student_marksheet">
+            <div class="tpl-icon">🎓</div>
+            <div class="tpl-title">Student Academic Marksheet</div>
+            <div class="tpl-desc">Weighted coursework, exams, GPA, automatic letter grades & class ranks.</div>
+          </div>
+          <div class="tpl-card" data-bld="inventory_system">
+            <div class="tpl-icon">📦</div>
+            <div class="tpl-title">Inventory & Supply Chain Hub</div>
+            <div class="tpl-desc">SKUs, reorder thresholds, supplier unit rates, live valuation & margins.</div>
+          </div>
+          <div class="tpl-card" data-bld="sales_crm">
+            <div class="tpl-icon">💼</div>
+            <div class="tpl-title">Sales Pipeline & CRM</div>
+            <div class="tpl-desc">Lead stages, deal values, probability weights & forecast revenue.</div>
+          </div>
+          <div class="tpl-card" data-bld="research_analyzer">
+            <div class="tpl-icon">🔬</div>
+            <div class="tpl-title">Research Data Analyzer</div>
+            <div class="tpl-desc">Experimental trials, physical units, Gaussian uncertainty propagation & regression.</div>
+          </div>
+          <div class="tpl-card" data-bld="personal_finance">
+            <div class="tpl-icon">💰</div>
+            <div class="tpl-title">Personal Finance & Wealth OS</div>
+            <div class="tpl-desc">Income, category budgets, debt amortization schedule & net worth projection.</div>
+          </div>
+          <div class="tpl-card" data-bld="project_management">
+            <div class="tpl-icon">📅</div>
+            <div class="tpl-title">Project Management & Gantt</div>
+            <div class="tpl-desc">Sprints, owners, priorities, durations, milestones & task statuses.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="amiyoMultiStepHUD">
+    <div class="amiyo-hud-header">
+      <div class="amiyo-hud-title">
+        <span style="font-size:16px;">⚡</span>
+        <span>Amiyo Multi-Step Controller</span>
+      </div>
+      <button type="button" id="amiyoHudClose" style="color:#FFF;background:none;border:none;cursor:pointer;font-size:18px;line-height:1;">×</button>
+    </div>
+    <div class="amiyo-hud-progress-wrap">
+      <div class="amiyo-hud-status-line">
+        <span id="amiyoHudStatusTitle">Executing Step 1 of 8</span>
+        <span id="amiyoHudPercentText">0%</span>
+      </div>
+      <div class="amiyo-hud-bar">
+        <div class="amiyo-hud-fill" id="amiyoHudFill"></div>
+      </div>
+    </div>
+    <div class="amiyo-hud-steps" id="amiyoHudStepsList"></div>
+  </div>
+
+  
+  <div class="modal-overlay" id="amiyoVisualizationsModal" style="display:none;">
+    <div class="modal-dialog" style="max-width:1160px;width:96%;">
+      <div class="modal-head" style="background:linear-gradient(135deg, #1E1B4B, #312E81);color:#FFFFFF;border-bottom:2px solid #EC4899;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:24px;">✨</span>
+          <div>
+            <div style="font-family:Fraunces,serif;font-weight:700;font-size:19px;color:#FFFFFF;">Amiyo 15+ Specialized Visualizations Suite</div>
+            <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:#CBD5E1;">Autonomous multi-dimensional charting, statistical distributions, and analytics dashboard</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="tb-btn" id="btnExportVizPng" style="background:rgba(255,255,255,0.15);color:#FFFFFF;font-weight:600;font-size:11px;border:none;padding:5px 12px;border-radius:5px;cursor:pointer;">Export Report</button>
+          <button type="button" class="modal-close" id="amiyoVisualizationsModalClose" style="color:#FFFFFF;">×</button>
+        </div>
+      </div>
+      <div class="modal-body" style="max-height:80vh;overflow-y:auto;padding:18px;">
+        <div id="amiyoVizDomainTabBar" class="amiyo-viz-domain-tabs"></div>
+        <div id="amiyoVizSummaryKpis" style="margin-bottom:14px;"></div>
+        <div class="amiyo-viz-grid" id="amiyoVisualizationsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="amiyoSvgExpandModal" style="display:none;z-index:99999;">
+    <div class="modal-dialog" style="max-width:980px;width:95%;">
+      <div class="modal-head" style="background:linear-gradient(135deg, #0F172A, #1E293B);color:#FFFFFF;border-bottom:2px solid #38BDF8;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:22px;">🔍</span>
+          <div>
+            <div id="amiyoSvgExpandTitle" style="font-family:Fraunces,serif;font-weight:700;font-size:18px;color:#FFFFFF;">High-Resolution Chart Inspection</div>
+            <div id="amiyoSvgExpandSubtitle" style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:#94A3B8;">Detailed vector graphics, gradient structures & data points</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="tb-btn" id="btnCopyExpandedSvg" style="background:#38BDF8;color:#0F172A;font-weight:700;font-size:11px;border:none;padding:5px 12px;border-radius:5px;cursor:pointer;">📋 Copy SVG</button>
+          <button type="button" class="modal-close" id="amiyoSvgExpandModalClose" style="color:#FFFFFF;">×</button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding:20px;display:flex;justify-content:center;align-items:center;background:#0A0F1D;border-radius:0 0 12px 12px;overflow:hidden;">
+        <div id="amiyoSvgExpandContainer" style="width:100%;max-height:70vh;display:flex;justify-content:center;align-items:center;"></div>
+      </div>
+    </div>
+  </div>
+
+  
+
+
+  <div class="modal-overlay" id="excelFeaturesModal" style="display:none;">
+    <div class="modal-dialog" style="max-width:1120px;width:96%;">
+      <div class="modal-head" style="background:linear-gradient(135deg, #064E3B, #047857);color:#FFFFFF;border-bottom:2px solid #10B981;">
+        <div class="efm-headtxt" style="display:flex;align-items:center;gap:12px;">
+          <span class="efm-ico" style="font-size:26px;">📗</span>
+          <div>
+            <div class="efm-title" style="font-family:Fraunces,serif;font-weight:700;font-size:20px;color:#FFFFFF;">Sheet Omega Features Catalog &amp; Verification Matrix</div>
+            <div class="efm-sub" style="font-size:11.5px;font-family:'IBM Plex Mono',monospace;color:#D1FAE5;">Audited 1,013 Capabilities • Honest Support Statuses, Dependencies &amp; Live Engine Verification</div>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="excelFeaturesModalClose" style="color:#FFFFFF;">×</button>
+      </div>
+      <div class="modal-body efm-body" style="max-height:78vh;overflow-y:auto;padding:16px;">
+        <div class="efm-sticky">
+        <div id="efmCoverageDashboard" class="efm-cov-dashboard" aria-live="polite"></div>
+        <div class="efm-bar" style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+          <input type="text" id="excelFeatureSearchInput" enterkeyhint="search" autocomplete="off" placeholder="🔍 Search features (XLOOKUP, PMT, freeze panes, lambda…)" style="flex:1;min-width:260px;padding:9px 14px;border:1.5px solid var(--line);border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--paper);color:var(--text);">
+          <span id="excelFeatureCountBadge" style="padding:8px 14px;border-radius:6px;background:rgba(16,185,129,0.15);border:1px solid #10B981;color:#10B981;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;display:flex;align-items:center;">1000+ Features</span>
+          <button type="button" id="btnQuickFeatureHelp" style="padding:8px 14px;border-radius:6px;background:var(--paper);border:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:11px;cursor:pointer;color:var(--text-muted);" title="Click any feature card or ⚡ Apply to execute immediately on the active cell">⚡ 1-Click Apply Ready</button>
+        </div>
+        <div class="amiyo-cat-pills" id="excelFeatureCatPills" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:5px;"></div>
+        </div>
+        <div class="amiyo-feature-grid" id="excelFeaturesGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="amiyoMultiStepModal" style="display:none;">
+    <div class="modal-dialog" style="max-width:1050px;width:96%;">
+      <div class="modal-head" style="background:linear-gradient(135deg, #312E81, #4F46E5);color:#FFFFFF;border-bottom:2px solid #8B5CF6;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:24px;">🎯</span>
+          <div>
+            <div style="font-family:Fraunces,serif;font-weight:700;font-size:19px;color:#FFFFFF;">Amiyo 250+ Autonomous Multi-Step Tasks</div>
+            <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:#E0E7FF;">Chained operations executed step-by-step with zero step jumping</div>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="amiyoMultiStepModalClose" style="color:#FFFFFF;">×</button>
+      </div>
+      <div class="modal-body" style="max-height:78vh;overflow-y:auto;padding:16px;">
+        <div style="display:flex;gap:10px;margin-bottom:12px;">
+          <input type="text" id="amiyoWfSearchInput" placeholder="🔍 Search 260+ multi-step tasks (e.g., student marks update, railway manifest, patient billing, retail pos)..." style="flex:1;padding:9px 14px;border:1.5px solid var(--line);border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--paper);color:var(--text);">
+          <span id="amiyoWfCountBadge" style="padding:8px 14px;border-radius:6px;background:rgba(99,102,241,0.15);border:1px solid #6366F1;color:#6366F1;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;display:flex;align-items:center;">260 Tasks</span>
+        </div>
+        <div class="amiyo-cat-pills" id="amiyoWfDomainPills"></div>
+        <div class="amiyo-wf-grid" id="amiyoWorkflowsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="promptStructuresModal" style="display:none;">
+    <div class="modal-dialog" style="max-width:920px;width:96%;">
+      <div class="modal-head" style="background:linear-gradient(135deg, #1E293B, #0F172A);color:#FFFFFF;border-bottom:2px solid #38BDF8;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:24px;">💡</span>
+          <div>
+            <div style="font-family:Fraunces,serif;font-weight:700;font-size:19px;color:#FFFFFF;">Amiyo Autonomous Prompt Structures & Grammar Guide</div>
+            <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:#94A3B8;">Standard syntax rules for 100% deterministic multi-step sheet automation</div>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="promptStructuresModalClose" style="color:#FFFFFF;">×</button>
+      </div>
+      <div class="modal-body" style="max-height:78vh;overflow-y:auto;padding:20px;">
+        <div class="prompt-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--text);font-size:14px;">1. Full Multi-Step Flagship Prompt (Sequential No-Skip)</strong>
+            <button type="button" class="btn-run-prompt" data-run-prompt="change b4 students name and d5 change marks 250 to 260 change and change b5 student name to rahul and change mark to 300 and create dasboard all how much stendents pass or fail and others pi graph and others 15+ visualizations for each similarly task and amiyo exsicute one by one full task no mistake no step jump and do task">▶ Run This Prompt</button>
+          </div>
+          <div class="prompt-code-box">change b4 students name and d5 change marks 250 to 260 change and change b5 student name to rahul and change mark to 300 and create dasboard all how much stendents pass or fail and others pi graph and others 15+ visualizations for each similarly task and amiyo exsicute one by one full task no mistake no step jump and do task</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">Executes 4 sequential cell edits with human cadence, builds pass/fail KPI dashboard, renders pie graph, and generates full 15+ visualizations suite.</div>
+        </div>
+
+        <div class="prompt-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--text);font-size:14px;">2. Chained Cell Mutation Grammar</strong>
+            <button type="button" class="btn-run-prompt" data-run-prompt="change B2 to 150 and change C2 to 320 and change D2 to =B2+C2">▶ Run This Prompt</button>
+          </div>
+          <div class="prompt-code-box">change [CELL] to [VALUE] and [CELL] to [VALUE] and [CELL] to [FORMULA]</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">Use <code>and</code>, <code>then</code>, or <code>;</code> to chain arbitrary cell mutations. Amiyo visits each cell one-by-one with smooth glide flight paths and typing animations.</div>
+        </div>
+
+        <div class="prompt-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--text);font-size:14px;">3. Pass/Fail Analytics Dashboard Grammar</strong>
+            <button type="button" class="btn-run-prompt" data-run-prompt="create dashboard all how much students pass or fail">▶ Run This Prompt</button>
+          </div>
+          <div class="prompt-code-box">create dasboard all how much students pass or fail</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">Automatically tallies passed vs failed counts, calculates pass percentage rate, computes class average GPA, and renders radial speedometer gauge.</div>
+        </div>
+
+        <div class="prompt-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--text);font-size:14px;">4. 15+ Visualizations Suite Grammar</strong>
+            <button type="button" class="btn-run-prompt" data-run-prompt="generate 15+ visualizations for this sheet">▶ Run This Prompt</button>
+          </div>
+          <div class="prompt-code-box">generate 15+ visualizations for this sheet [or: others 15+ visualizations]</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">Creates Pie, Donut, Bar, Column, Stacked Column, Line, Area, Scatter, Histogram, Gauge, Radar, Waterfall, Funnel, Heatmap, and Box Plot charts.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="exportOptionsModal" style="display:none;">
+    <div class="modal-dialog" style="max-width:680px;width:94%;">
+      <div class="modal-head" style="background:linear-gradient(135deg, #1E3A8A, #1D4ED8);color:#FFFFFF;border-bottom:2px solid #60A5FA;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:24px;">📤</span>
+          <div>
+            <div style="font-family:Fraunces,serif;font-weight:700;font-size:18px;color:#FFFFFF;">Export Spreadsheet & Data Reports</div>
+            <div style="font-size:11px;font-family:monospace;color:#BFDBFE;">Select destination format for active worksheet or entire workbook</div>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="exportOptionsModalClose" style="color:#FFFFFF;">×</button>
+      </div>
+      <div class="modal-body" style="padding:18px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+          
+          <div class="export-opt-card" id="optExportXlsx" style="border:1.5px solid var(--line);border-radius:10px;padding:14px;background:var(--paper);cursor:pointer;display:flex;align-items:flex-start;gap:12px;transition:all 0.2s ease;">
+            <span style="font-size:28px;">📗</span>
+            <div>
+              <strong style="color:var(--text);font-size:14px;">Excel Workbook (.xlsx)</strong>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Full multi-sheet binary workbook with cell formulas, number formatting, and layout.</div>
+            </div>
+          </div>
+          
+          <div class="export-opt-card" id="optExportCsv" style="border:1.5px solid var(--line);border-radius:10px;padding:14px;background:var(--paper);cursor:pointer;display:flex;align-items:flex-start;gap:12px;transition:all 0.2s ease;">
+            <span style="font-size:28px;">📄</span>
+            <div>
+              <strong style="color:var(--text);font-size:14px;">Comma-Separated Values (.csv)</strong>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Clean universal CSV format for database ingestion and data science tools.</div>
+            </div>
+          </div>
+          
+          <div class="export-opt-card" id="optExportJson" style="border:1.5px solid var(--line);border-radius:10px;padding:14px;background:var(--paper);cursor:pointer;display:flex;align-items:flex-start;gap:12px;transition:all 0.2s ease;">
+            <span style="font-size:28px;">📋</span>
+            <div>
+              <strong style="color:var(--text);font-size:14px;">Workbook JSON (.json)</strong>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Structured raw JSON payload with sheet tabs, formulas, and styles.</div>
+            </div>
+          </div>
+          
+          <div class="export-opt-card" id="optExportPdf" style="border:1.5px solid var(--line);border-radius:10px;padding:14px;background:var(--paper);cursor:pointer;display:flex;align-items:flex-start;gap:12px;transition:all 0.2s ease;">
+            <span style="font-size:28px;">📑</span>
+            <div>
+              <strong style="color:var(--text);font-size:14px;">Vector PDF Document (.pdf)</strong>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">High-resolution vector PDF table with styled headers and pagination.</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="export-opt-card" id="optExportPrint" style="border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper);cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:all 0.2s ease;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:24px;">🖨️</span>
+            <div>
+              <strong style="color:var(--text);font-size:13.5px;">Print / HTML Report View</strong>
+              <div style="font-size:11px;color:var(--text-muted);">Formatted clean printable report layout.</div>
+            </div>
+          </div>
+          <button type="button" class="tb-btn" style="pointer-events:none;">Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="amiyoCondFmtModal" style="display:none;z-index:220;">
+    <div class="modal-dialog" style="max-width:540px;background:var(--paper);border-radius:12px;box-shadow:var(--shadow-lg);overflow:hidden;border:1px solid var(--line);">
+      <div class="modal-head" style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:var(--cream);">
+        <div style="font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;color:var(--text);">
+          <span>✨</span> <span>Conditional Formatting Studio</span>
+        </div>
+        <button type="button" class="modal-close" id="amiyoCondFmtClose" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);">×</button>
+      </div>
+      <div class="modal-body" style="padding:16px;max-height:70vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:12px;color:var(--text-muted);">Select visual formatting rule to apply to selected range (<strong id="condFmtTargetRange">A1:A10</strong>):</div>
+        
+        <div style="font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:0.5px;color:var(--text-muted);margin-top:4px;">📊 Gradient Data Bars</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <button type="button" class="tb-btn" id="btnApplyDataBarCyan" style="padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);background:var(--paper);cursor:pointer;">
+            <strong style="font-size:11.5px;color:var(--text);">Cyan Bar</strong>
+            <div style="height:10px;width:100%;border-radius:3px;background:linear-gradient(to right, #38bdf8 70%, #e2e8f0 70%);"></div>
+          </button>
+          <button type="button" class="tb-btn" id="btnApplyDataBarGreen" style="padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);background:var(--paper);cursor:pointer;">
+            <strong style="font-size:11.5px;color:var(--text);">Emerald Bar</strong>
+            <div style="height:10px;width:100%;border-radius:3px;background:linear-gradient(to right, #10b981 70%, #e2e8f0 70%);"></div>
+          </button>
+          <button type="button" class="tb-btn" id="btnApplyDataBarAmber" style="padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);background:var(--paper);cursor:pointer;">
+            <strong style="font-size:11.5px;color:var(--text);">Gold Bar</strong>
+            <div style="height:10px;width:100%;border-radius:3px;background:linear-gradient(to right, #f59e0b 70%, #e2e8f0 70%);"></div>
+          </button>
+        </div>
+
+        <div style="font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:0.5px;color:var(--text-muted);margin-top:6px;">🎨 Color Scales (Heatmaps)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="tb-btn" id="btnApplyColorScaleGYR" style="padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);background:var(--paper);cursor:pointer;">
+            <strong style="font-size:11.5px;color:var(--text);">Green - Yellow - Red</strong>
+            <div style="height:10px;width:100%;border-radius:3px;background:linear-gradient(to right, #bbf7d0, #fef08a, #fecaca);"></div>
+          </button>
+          <button type="button" class="tb-btn" id="btnApplyColorScaleRYG" style="padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);background:var(--paper);cursor:pointer;">
+            <strong style="font-size:11.5px;color:var(--text);">Red - Yellow - Green</strong>
+            <div style="height:10px;width:100%;border-radius:3px;background:linear-gradient(to right, #fecaca, #fef08a, #bbf7d0);"></div>
+          </button>
+        </div>
+
+        <div style="font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:0.5px;color:var(--text-muted);margin-top:6px;">🚦 Performance Icon Indicators</div>
+        <button type="button" class="tb-btn" id="btnApplyIconSet" style="padding:10px;text-align:left;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--paper);cursor:pointer;width:100%;">
+          <div>
+            <strong style="font-size:12px;color:var(--text);">3 Traffic Arrows (▲ Top / ▬ Mid / ▼ Low)</strong>
+            <div style="font-size:11px;color:var(--text-muted);">Tertile rank classification across range</div>
+          </div>
+          <div style="display:flex;gap:6px;font-weight:700;font-size:13px;">
+            <span style="color:#10b981;">▲</span>
+            <span style="color:#f59e0b;">▬</span>
+            <span style="color:#f43f5e;">▼</span>
+          </div>
+        </button>
+
+        <div style="font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:0.5px;color:var(--text-muted);margin-top:6px;">🔍 Cell Value Rules</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="tb-btn" id="btnApplyRuleGreater" style="padding:8px 12px;text-align:left;font-size:12px;border:1px solid var(--line);background:var(--paper);color:var(--text);cursor:pointer;">
+            Highlight &gt; Average (Soft Green)
+          </button>
+          <button type="button" class="tb-btn" id="btnApplyRuleNegative" style="padding:8px 12px;text-align:left;font-size:12px;border:1px solid var(--line);background:var(--paper);color:var(--text);cursor:pointer;">
+            Highlight Negative Values (Soft Red)
+          </button>
+        </div>
+
+        <div style="margin-top:10px;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;align-items:center;">
+          <button type="button" class="tb-btn" id="btnCondFmtManage" style="font-size:11.5px;cursor:pointer;">📐 Manage live rules…</button>
+          <button type="button" class="tb-btn" id="btnClearCondRange" style="color:var(--danger);font-size:11.5px;cursor:pointer;">🧹 Clear Range Formatting</button>
+          <button type="button" class="tb-btn primary" id="btnCondFmtDone" style="font-size:12px;cursor:pointer;">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="amiyoGlobalToast" class="amiyo-global-toast" style="display:none;"></div>
+
+  
+  
+<script defer src="js/cosmos/cosmos-head-words-count.js"></script>
+<script defer src="js/cosmos/cosmos-head-edit-follow.js"></script>
+<script defer src="js/cosmos/cosmos-head-formula-nl-ask.js"></script>
+<script defer src="js/engine/build-anything-templates.js"></script>
+<script defer src="js/engine/sheet-engine.js"></script>
+<script defer src="js/core/pako-inflate.min.js"></script>
+<script defer src="js/data/tables-catalog.js"></script>
+<script defer src="js/data/templates-catalog.js"></script>
+<script defer src="js/data/features-catalog.js"></script>
+<script defer src="js/data/workflows-catalog.js"></script>
+<script defer src="js/vendor/xlsx.full.min.js"></script>
+<script defer src="js/core/compat-loaders.js"></script>
+<script defer src="js/app/01-core.js"></script>
+<script defer src="js/app/02-analysis-templates.js"></script>
+<script defer src="js/tests/interactive-tests.js"></script>
+<script defer src="js/app/04-views.js"></script>
+<script defer src="js/app/05-dashboard.js"></script>
+<script defer src="js/app/06-cursor-agent.js"></script>
+<script defer src="js/app/07-features-grid.js"></script>
+<script defer src="js/app/08-charts-pivot-export.js"></script>
+<script defer src="js/features/changelog-and-statusbar.js"></script>
+<script defer src="js/features/links-autofill-touch.js"></script>
+<script defer src="js/tests/formula-tests.js"></script>
+<script defer src="js/features/ribbon-modals-viz.js"></script>
+<script defer src="js/features/page-layout-views.js"></script>
+<script defer src="js/cosmos/cosmos-steps-extra.js"></script>
+<script defer src="js/cosmos/cosmos-commands-pack.js"></script>
+<script defer src="js/cosmos/cosmos-brain.js"></script>
+<script defer src="js/cosmos/cosmos-nl2.js"></script>
+<script defer src="js/features/power-tools.js"></script>
+<script defer src="js/tests/qa-suite.js"></script>
+</body>
+</html>

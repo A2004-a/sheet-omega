@@ -1,0 +1,14 @@
+desktop/src-tauri/target/
+desktop/web-dist/
+desktop/src-tauri/gen/
+android/assets/
+android/build/
+android/*.jks
+*.keystore
+*.idsig
+dist/
+__pycache__/
+*.pyc
+debug.log
+.DS_Store
+Thumbs.db
