@@ -27,15 +27,15 @@
 
 ## Downloads (`v0.0.1`)
 
-Prebuilt installers and packages are available on the [Releases page](https://github.com/A2004-a/sheet-omega/releases/tag/v0.0.1):
+Click any package below to download directly, or browse all assets on the [Releases page](https://github.com/A2004-a/sheet-omega/releases/tag/v0.0.1):
 
-| Platform | Package | Notes |
-| --- | --- | --- |
-| **Windows (Installer)** | `Sheet-Omega-Setup-v0.0.1.exe` | Per-user NSIS installer (`%LOCALAPPDATA%\Sheet Omega`) with running-instance detection |
-| **Windows (Portable)** | `Sheet-Omega.exe` | Standalone Tauri v2 desktop binary (`x86_64`) |
-| **macOS (Universal DMG)** | `Sheet-Omega.dmg` | Universal Apple Silicon (`aarch64`) + Intel (`x86_64`) `.app` disk image *(first launch: Control-click → Open if unsigned)* |
-| **macOS (Portable ZIP)** | `Sheet-Omega-Mac-v0.0.1.zip` | Offline Mac launcher (`Open-Sheet-Omega-Mac.command`) + local `.dmg` builder |
-| **Android** | `Sheet-Omega.apk` | Signed v2/v3 APK (`minSdk 24`, `targetSdk 34`) with WebView file export & print bridge |
+| Platform | Direct Download | Size | Notes |
+| --- | --- | --- | --- |
+| **Windows (Installer)** | **[Download `Sheet-Omega-Setup-v0.0.1.exe`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega-Setup-v0.0.1.exe)** | 2.6 MB | Per-user NSIS installer (`%LOCALAPPDATA%\Sheet Omega`) with running-instance detection |
+| **Windows (Portable)** | **[Download `Sheet-Omega.exe`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega.exe)** | 4.5 MB | Standalone Tauri v2 desktop binary (`x86_64`) |
+| **macOS (Universal DMG)** | **[Download `Sheet-Omega.dmg`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega.dmg)** | 7.4 MB | Universal Apple Silicon (`aarch64`) + Intel (`x86_64`) `.app` disk image *(first launch: Control-click → Open if unsigned)* |
+| **macOS (Portable ZIP)** | **[Download `Sheet-Omega-Mac-v0.0.1.zip`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega-Mac-v0.0.1.zip)** | 2.3 MB | Offline Mac launcher (`Open-Sheet-Omega-Mac.command`) + local `.dmg` builder |
+| **Android** | **[Download `Sheet-Omega.apk`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega.apk)** | 1.8 MB | Signed v2/v3 APK (`minSdk 24`, `targetSdk 34`) with WebView file export & print bridge |
 
 ---
 
