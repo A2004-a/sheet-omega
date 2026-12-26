@@ -4,8 +4,8 @@
   <p><strong>Cross-platform spreadsheet, calculation engine, visualization, and data workspace for Web, Windows, macOS, and Android.</strong></p>
 
   <p>
-    <a href="https://github.com/A2004-a/sheet-omega/releases/tag/v0.0.1">
-      <img src="https://img.shields.io/badge/Release-v0.0.1-0f766e?style=for-the-badge" alt="Release v0.0.1" />
+    <a href="https://github.com/A2004-a/sheet-omega/releases/tag/v0.8.0">
+      <img src="https://img.shields.io/badge/Release-v0.8.0-0f766e?style=for-the-badge" alt="Release v0.8.0" />
     </a>
     <img src="https://img.shields.io/badge/Desktop-Windows%20%7C%20macOS%20(Universal)-1e3a8a?style=for-the-badge" alt="Windows and macOS Universal" />
     <img src="https://img.shields.io/badge/Mobile-Android%20APK%20(API%2024%2B)-047857?style=for-the-badge" alt="Android APK" />
@@ -25,17 +25,17 @@
 
 ---
 
-## Downloads (`v0.0.1`)
+## Downloads
 
-Click any package below to download directly, or browse all assets on the [Releases page](https://github.com/A2004-a/sheet-omega/releases/tag/v0.0.1):
+The Mac app is version **0.8.0**. The Windows and Android files are still the older **v0.0.1**, without the features listed below. All files are on the [Releases page](https://github.com/A2004-a/sheet-omega/releases).
 
 | Platform | Direct Download | Size | Notes |
 | --- | --- | --- | --- |
-| **Windows (Installer)** | **[Download `Sheet-Omega-Setup-v0.0.1.exe`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega-Setup-v0.0.1.exe)** | 2.6 MB | Per-user NSIS installer (`%LOCALAPPDATA%\Sheet Omega`) with running-instance detection |
-| **Windows (Portable)** | **[Download `Sheet-Omega.exe`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega.exe)** | 4.5 MB | Standalone Tauri v2 desktop binary (`x86_64`) |
-| **macOS (Universal DMG)** | **[Download `Sheet-Omega.dmg`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega.dmg)** | 7.4 MB | Universal Apple Silicon (`aarch64`) + Intel (`x86_64`) `.app` disk image *(first launch: Control-click → Open if unsigned)* |
-| **macOS (Portable ZIP)** | **[Download `Sheet-Omega-Mac-v0.0.1.zip`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega-Mac-v0.0.1.zip)** | 2.3 MB | Offline Mac launcher (`Open-Sheet-Omega-Mac.command`) + local `.dmg` builder |
-| **Android** | **[Download `Sheet-Omega.apk`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega.apk)** | 1.8 MB | Signed v2/v3 APK (`minSdk 24`, `targetSdk 34`) with WebView file export & print bridge |
+| **Windows (Installer)**, v0.0.1 | **[Download `Sheet-Omega-Setup-v0.0.1.exe`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega-Setup-v0.0.1.exe)** | 2.6 MB | Per-user NSIS installer (`%LOCALAPPDATA%\Sheet Omega`) with running-instance detection |
+| **Windows (Portable)**, v0.0.1 | **[Download `Sheet-Omega.exe`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega.exe)** | 4.5 MB | Standalone Tauri v2 desktop binary (`x86_64`) |
+| **macOS (Universal DMG), v0.8.0** | **[Download `Sheet-Omega.dmg`](https://github.com/A2004-a/sheet-omega/releases/download/v0.8.0/Sheet-Omega.dmg)** | 3.0 MB | For Apple Silicon and Intel, macOS 12 or newer. The app is not notarized by Apple: if macOS blocks the first launch, open System Settings → Privacy & Security and press **Open Anyway** |
+| **macOS (Portable ZIP)**, v0.0.1 | **[Download `Sheet-Omega-Mac-v0.0.1.zip`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega-Mac-v0.0.1.zip)** | 2.3 MB | Offline Mac launcher (`Open-Sheet-Omega-Mac.command`) + local `.dmg` builder |
+| **Android**, v0.0.1 | **[Download `Sheet-Omega.apk`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega.apk)** | 1.8 MB | Signed v2/v3 APK (`minSdk 24`, `targetSdk 34`) with WebView file export & print bridge |
 
 ---
 
@@ -125,7 +125,7 @@ All eight views next to the sheet were rebuilt or reworked. They edit the same c
 - **Modern charts**: 5 new types, instant tooltips, dark mode, SVG export, up to 20,000 points.
 - **Native Mac app**: menus, Open and Save, file associations, printing. Build it with `bash desktop/build_dmg.sh`.
 
-The audit, measurements and roadmap are in [docs/AUDIT-AND-COMPARISON.md](docs/AUDIT-AND-COMPARISON.md). The downloads above are still v0.0.1 until a new release is published.
+The audit, measurements and roadmap are in [docs/AUDIT-AND-COMPARISON.md](docs/AUDIT-AND-COMPARISON.md).
 
 ---
 
