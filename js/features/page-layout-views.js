@@ -238,75 +238,6 @@ sh.setAttribute("role","toolbar");sh.setAttribute("aria-label","Page Layout");
 sh.querySelectorAll(".ribbon-group").forEach(function(g){var l=g.querySelector(".ribbon-group-label");g.setAttribute("role","group");if(l)g.setAttribute("aria-label",l.textContent.trim().replace(/\s*·.*$/,""))});
 })();
 
-/* script[147] #amiyo-mcp-js (orig L5676) */
-(function(){
-var A=window.AmiyoApp,P=window.PS;if(!A)return;
-var cfg={url:"http://127.0.0.1:8765",token:"",script:false,ro:false};
-try{Object.assign(cfg,JSON.parse(localStorage.getItem("omMcpCfg")||"{}"))}catch(e){}
-function save(){try{localStorage.setItem("omMcpCfg",JSON.stringify(cfg))}catch(e){}}
-var on=false,ac=null,statusEl,btn,panel;
-function setStatus(t,ok){if(statusEl)statusEl.textContent=t;if(btn){btn.classList.toggle("on",!!ok);btn.textContent="🔌 MCP"+(ok?" ●":"")}}
-function colN(s){var n=0;for(var i=0;i<s.length;i++)n=n*26+s.charCodeAt(i)-64;return n}
-function colL(n){var s="";while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s}
-function rng(r){var m=/^([A-Za-z]+)(\d+)(?::([A-Za-z]+)(\d+))?$/.exec(String(r||"").trim());if(!m)throw new Error("Bad range: "+r);var c1=colN(m[1].toUpperCase()),r1=+m[2],c2=m[3]?colN(m[3].toUpperCase()):c1,r2=m[4]?+m[4]:r1;return{c1:Math.min(c1,c2),c2:Math.max(c1,c2),r1:Math.min(r1,r2),r2:Math.max(r1,r2)}}
-function sh(){return A.workbook.sheets[A.workbook.active]}
-function pl(){var o=P.get(),s=sh();return{orientation:o.land?"landscape":"portrait",margin:P.M[o.margin]?P.M[o.margin][0]:o.margin,paper:P.S[o.paper],gridlines:!!o.grid,headings:!!o.head,breaks:o.breaks||[],printArea:s.printArea?colL(s.printArea.c1+1)+(s.printArea.r1+1)+":"+colL(s.printArea.c2+1)+(s.printArea.r2+1):null}}
-function click(id){var e=document.getElementById(id);if(!e)throw new Error("No element with id "+id);e.click()}
-function paint(){try{A.paintAll&&A.paintAll()}catch(e){}try{A.scheduleSave&&A.scheduleSave()}catch(e){}}
-var WRITE={sheet_write_cells:1,sheet_switch:0,page_layout_set:1,print_area_set:1,print_area_clear:1,ui_click:1,app_eval:1};
-var T={
-sheet_get_state:function(){var s=sh();return{sheets:Object.keys(A.workbook.sheets),active:A.workbook.active,selection:A.range,rows:A.numRows,cols:A.numCols,pageLayout:pl()}},
-sheet_read_range:function(a){var q=rng(a.range);if((q.c2-q.c1+1)*(q.r2-q.r1+1)>5000)throw new Error("Range too large (max 5000 cells)");var v=[];for(var r=q.r1;r<=q.r2;r++){var row=[];for(var c=q.c1;c<=q.c2;c++){var id=colL(c)+r;row.push({id:id,text:A.text(id),raw:A.raw(id)})}v.push(row)}return v},
-sheet_write_cells:function(a){var n=0;if(a.cells)Object.keys(a.cells).forEach(function(k){A.setCell(k.toUpperCase(),String(a.cells[k]));n++});if(a.range&&a.values){var q=rng(a.range);a.values.forEach(function(row,i){row.forEach(function(v,j){A.setCell(colL(q.c1+j)+(q.r1+i),String(v));n++})})}paint();return{written:n}},
-sheet_select:function(a){var q=rng(a.range),x=colL(q.c1)+q.r1,y=colL(q.c2)+q.r2;if(x===y)A.select(x);else A.selectRange(x,y);return{selection:A.range}},
-sheet_switch:function(a){if(!A.workbook.sheets[a.name])throw new Error("No sheet "+a.name);var tabs=[].slice.call(document.querySelectorAll("[data-sheet],.sheet-tab"));var t=tabs.filter(function(e){return (e.getAttribute("data-sheet")||e.textContent.trim())===a.name})[0];if(!t)throw new Error("Sheet tab not found in the UI");t.click();return{active:A.workbook.active}},
-page_layout_get:function(){return pl()},
-page_layout_set:function(a){var o=P.get();
-if(a.orientation){var l=/^l/i.test(a.orientation);o.land=l;o.landSet=true}
-if(a.margin_mm){var q=a.margin_mm;P.margins({t:+q.top,b:+q.bottom,l:+q.left,r:+q.right})}
-if(a.margin){var i=P.M.map(function(m){return m[0].toLowerCase()}).indexOf(String(a.margin).toLowerCase());if(i<0)throw new Error("margin must be one of "+P.M.map(function(m){return m[0]}).join(", "));o.margin=i}
-if(a.paper){var j=P.S.map(function(m){return String(m).toLowerCase()}).indexOf(String(a.paper).toLowerCase());if(j<0)throw new Error("paper must be one of "+P.S.join(", "));o.paper=j}
-if(typeof a.gridlines==="boolean")o.grid=a.gridlines;if(typeof a.headings==="boolean")o.head=a.headings;if(a.clear_breaks)o.breaks=[];
-try{P.save&&P.save()}catch(e){}try{P.label&&P.label()}catch(e){}paint();return pl()},
-print_area_set:function(a){T.sheet_select(a);click("btnSetPrintArea");return pl()},
-print_area_clear:function(){click("btnClearPrintArea");return pl()},
-print_info:function(){var x=window.PL&&PL.build();return x?{pages:x.pages&&x.pages.length||x.pages,css:x.css}:{pages:0,note:"Nothing to print"}},
-ui_list_controls:function(a){var f=(a&&a.filter||"").toLowerCase();return [].slice.call(document.querySelectorAll("button[id],[role=tab][id],input[id],select[id]")).filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&(!f||(e.id+" "+e.textContent).toLowerCase().indexOf(f)>-1)}).slice(0,300).map(function(e){return{id:e.id,label:(e.textContent||e.value||"").trim().replace(/\s+/g," ").slice(0,40)}})},
-ui_click:function(a){click(a.id);return{clicked:a.id}},
-app_eval:function(a){if(!cfg.script)throw new Error("app_eval is disabled. Tick Allow scripts in the MCP panel.");return (0,eval)(a.code)}
-};
-function run(cmd){var res;try{if(cfg.ro&&WRITE[cmd.tool])throw new Error("Read-only mode is on in the app MCP panel.");var f=T[cmd.tool];if(!f)throw new Error("Unknown tool "+cmd.tool);var v=f(cmd.args||{});res={id:cmd.id,ok:true,result:v===undefined?null:v}}catch(e){res={id:cmd.id,ok:false,error:String(e&&e.message||e)}}
-var body;try{body=JSON.stringify(res)}catch(e){body=JSON.stringify({id:cmd.id,ok:false,error:"Result not serializable"})}
-fetch(cfg.url+"/page/result?t="+encodeURIComponent(cfg.token),{method:"POST",headers:{"content-type":"application/json"},body:body}).catch(function(){})}
-function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
-async function loop(){while(on){try{ac=new AbortController();var r=await fetch(cfg.url+"/page/poll?t="+encodeURIComponent(cfg.token),{signal:ac.signal});if(r.status===401){on=false;setStatus("Wrong token");return}if(r.status===200){run(await r.json())}setStatus("Connected",true)}catch(e){if(!on)return;setStatus("Bridge not reachable, retrying…");await sleep(2000)}}}
-function connect(){if(on)return;on=true;cfg.autoconnect=true;save();setStatus("Connecting…");loop()}
-function disconnect(){on=false;cfg.autoconnect=false;save();if(ac)ac.abort();setStatus("Disconnected")}
-window.OmegaMCP={connect:connect,disconnect:disconnect,config:cfg};
-function build(){
-btn=document.createElement("button");btn.id="omMcpBtn";btn.type="button";btn.textContent="🔌 MCP";document.body.appendChild(btn);
-panel=document.createElement("div");panel.id="omMcpPanel";
-var S="/path/to/sheet-omega-mcp-bridge.mjs";
-panel.innerHTML='<b>MCP control (Claude Code, Codex, OpenCode)</b><div id="omMcpStatus" style="margin:4px 0 8px">Disconnected</div>'+
-'<label>Bridge URL<input type="text" id="omMcpUrl"></label><label>Token (run: node sheet-omega-mcp-bridge.mjs token)<input type="password" id="omMcpTok"></label>'+
-'<label><input type="checkbox" id="omMcpRo"> Read-only (block all writes and clicks)</label><label><input type="checkbox" id="omMcpScr"> Allow scripts (app_eval tool)</label>'+
-'<div style="display:flex;gap:8px;margin:8px 0"><button type="button" id="omMcpGo">Connect</button><button type="button" class="alt" id="omMcpOff">Disconnect</button></div>'+
-'<details><summary>Setup commands</summary><div>1. Keep the bridge file somewhere and note its path.</div>'+
-'<div>Claude Code:</div><pre>claude mcp add sheet-omega -- node '+S+' mcp</pre>'+
-'<div>Codex (~/.codex/config.toml):</div><pre>[mcp_servers.sheet-omega]\ncommand = "node"\nargs = ["'+S+'", "mcp"]</pre>'+
-'<div>OpenCode (opencode.json):</div><pre>{"mcp":{"sheet-omega":{"type":"local","command":["node","'+S+'","mcp"],"enabled":true}}}</pre>'+
-'<div>Then open this app, paste the token and press Connect.</div></details>';
-document.body.appendChild(panel);statusEl=panel.querySelector("#omMcpStatus");
-var u=panel.querySelector("#omMcpUrl"),t=panel.querySelector("#omMcpTok"),ro=panel.querySelector("#omMcpRo"),sc=panel.querySelector("#omMcpScr");
-u.value=cfg.url;t.value=cfg.token;ro.checked=cfg.ro;sc.checked=cfg.script;
-u.onchange=function(){cfg.url=u.value.replace(/\/+$/,"");save()};t.onchange=function(){cfg.token=t.value.trim();save()};ro.onchange=function(){cfg.ro=ro.checked;save()};sc.onchange=function(){cfg.script=sc.checked;save()};
-panel.querySelector("#omMcpGo").onclick=function(){cfg.url=u.value.replace(/\/+$/,"");cfg.token=t.value.trim();save();disconnect();setTimeout(connect,50)};
-panel.querySelector("#omMcpOff").onclick=disconnect;
-btn.onclick=function(){panel.classList.toggle("open")};
-if(cfg.token&&cfg.autoconnect)connect()}
-if(document.body)build();else document.addEventListener("DOMContentLoaded",build);
-})();
-
 /* script[148] #amiyo-plv3-s2-js (orig L5743) */
 (function(){var A=window.AmiyoApp,P=window.PS,PL=window.PL,b=document.getElementById("btnPageOrientation");if(!A||!P||!PL||!b)return;
 function pages(land){var o=P.get(),old=o.land;try{o.land=land;var x=PL.build();return x&&x.pages?x.pages.length:0}catch(e){return 0}finally{o.land=old}}
@@ -367,7 +298,7 @@ PL.tr=function(o,first){var a=[],n=Math.min(+o.titles||0,first);for(var i=0;i<n;
 PL.th=function(o,first){return PL.tr(o,first).reduce(function(h,i){return h+PL.height(i)},0)};
 var b=PL.$("btnPrintTitles");
 function set(n){PL.change(function(o){o.titles=n});P.toast(n?"Top "+n+" row(s) repeat on every page.":"Repeat rows off.")}
-b.onclick=function(){var n=+P.get().titles||0,r=Math.max.apply(null,A.range.filter(Boolean).map(function(x){return +/\d+/.exec(x)[0]}));
+b.onclick=function(){var n=+P.get().titles||0,r=SOmax(null,A.range.filter(Boolean).map(function(x){return +/\d+/.exec(x)[0]}));
 var opts=[0,1,2,3];if(r>3&&r<=10)opts.push(r);PL.menu(b,"Repeat rows on every page",opts.map(function(i){return{label:i===0?"Off":i===1?"Row 1":"Rows 1 to "+i,checked:n===i,fn:function(){set(i)}}}))};
 var q=P.label;P.label=function(){q.apply(this,arguments);var n=+P.get().titles||0;b.textContent="📌 Repeat Rows: "+(n?n===1?"1":"1–"+n:"Off");b.title="Choose header rows to print on every page";b.setAttribute("aria-label",b.textContent)};P.label();
 })();
@@ -443,8 +374,8 @@ if(document.readyState==="complete")init();else window.addEventListener("load",i
 /* script[167] #amiyo-formulas-step2 (orig L5861) */
 (function(){"use strict";var A=window.AmiyoApp,E=window.AmiyoSheetEngine;if(!A||!E||!E.FUNCTIONS)return;
 var modal=document.getElementById("fxModal"),list=document.getElementById("fxCardsList"),search=document.getElementById("fxSearchInput");if(!modal||!list||!search)return;
-var CAT={"Math & Trig":"ABS ACOS ACOSH ACOT ACOTH ACSC ACSCH ARABIC ASEC ASECH ASIN ASINH ATAN ATAN2 ATANH BASE CBRT CEILING CEILING.MATH CEILING.PRECISE CLAMP COMBIN COMBINA COS COSH COT COTH CSC CSCH DECIMAL DEGREES EVEN EXP FACT FACTDOUBLE FLOOR FLOOR.MATH FLOOR.PRECISE GCD INT ISO.CEILING LCM LN LOG LOG10 MDETERM MINVERSE MMULT MOD MROUND MULTINOMIAL MUNIT ODD PI POWER PRODUCT QUOTIENT RADIANS RAND RANDARRAY RANDBETWEEN ROMAN ROUND ROUNDDOWN ROUNDUP SEC SECH SERIESSUM SIGN SIN SINH SQRT SQRTPI SUM SUMIF SUMIFS SUMPRODUCT SUMSQ SUMX2MY2 SUMX2PY2 SUMXMY2 TAN TANH TRUNC AGGREGATE PERCENTOF LERP SEQUENCE",
-"Statistical":"AVEDEV AVERAGE AVERAGEA AVERAGEIF AVERAGEIFS BETA.DIST BETA.INV BETAINV BINOM.DIST BINOM.DIST.RANGE BINOM.INV CHIDIST CHIINV CHISQ.DIST CHISQ.DIST.RT CHISQ.INV CHISQ.INV.RT CHISQ.TEST CHITEST CONFIDENCE CONFIDENCE.NORM CONFIDENCE.T CORREL COUNT COUNTA COUNTBLANK COUNTIF COUNTIFS COUNTUNIQUE COVAR COVARIANCE COVARIANCE.P COVARIANCE.S CRITBINOM DEVSQ EXPON.DIST F.DIST F.DIST.RT F.INV F.INV.RT F.TEST FDIST FINV FISHER FISHERINV FORECAST FORECAST.LINEAR FREQUENCY FTEST GAMMA GAMMA.DIST GAMMA.INV GAMMADIST GAMMAINV GAMMALN GAMMALN.PRECISE GAUSS GEOMEAN GROWTH HARMEAN HYPGEOM.DIST INTERCEPT KURT LARGE LINEST LOGEST LOGNORM.DIST LOGNORM.INV LOGNORMDIST MAX MAXA MAXIFS MEDIAN MIN MINA MINIFS MODE MODE.MULT MODE.SNGL NEGBINOM.DIST NORM.DIST NORM.INV NORM.S.DIST NORM.S.INV NORMDIST NORMINV NORMSDIST NORMSINV PEARSON PERCENTILE PERCENTILE.EXC PERCENTILE.INC PERCENTRANK PERCENTRANK.EXC PERCENTRANK.INC PERMUT PERMUTATIONA PHI POISSON.DIST PROB QUARTILE QUARTILE.EXC QUARTILE.INC RANK RANK.AVG RANK.EQ RSQ SKEW SKEW.P SLOPE SMALL STANDARDIZE STDEV STDEV.P STDEV.S STDEVA STDEVP STDEVPA STEYX T.DIST T.DIST.2T T.DIST.RT T.INV T.INV.2T T.TEST TDIST TINV TREND TRIMMEAN TTEST VAR VAR.P VAR.S VARA VARP VARPA WEIBULL WEIBULL.DIST Z.TEST",
+var CAT={"Math & Trig":"ABS ACOS ACOSH ACOT ACOTH ACSC ACSCH ARABIC ASEC ASECH ASIN ASINH ATAN ATAN2 ATANH BASE CBRT CEILING CEILING.MATH CEILING.PRECISE CLAMP COMBIN COMBINA COS COSH COT COTH CSC CSCH DECIMAL DEGREES EVEN EXP FACT FACTDOUBLE FLOOR FLOOR.MATH FLOOR.PRECISE GCD INT ISO.CEILING LCM LN LOG LOG10 MDETERM MINVERSE MMULT MOD MROUND MULTINOMIAL MUNIT ODD PI POWER PRODUCT QUOTIENT RADIANS RAND RANDARRAY RANDBETWEEN ROMAN ROUND ROUNDDOWN ROUNDUP SEC SECH SERIESSUM SIGN SIN SINH SQRT SQRTPI SUM SUMIF SUMIFS SUMPRODUCT SUMSQ SUMX2MY2 SUMX2PY2 SUMXMY2 TAN TANH TRUNC AGGREGATE PERCENTOF LERP SEQUENCE LU QR CHOLESKY GRAMSCHMIDT EIGENVALUES EIGENVECTORS SVD MCOND MRANK PINV SOLVE TRIU TRIL KRON ISSYMMETRIC FFT IFFT POLYFIT POLYROOTS POLYVAL RUNNINGTOTAL",
+"Statistical":"CORRELMATRIX MOVINGAVERAGE AVERAGE.WEIGHTED AVEDEV AVERAGE AVERAGEA AVERAGEIF AVERAGEIFS BETA.DIST BETA.INV BETAINV BINOM.DIST BINOM.DIST.RANGE BINOM.INV CHIDIST CHIINV CHISQ.DIST CHISQ.DIST.RT CHISQ.INV CHISQ.INV.RT CHISQ.TEST CHITEST CONFIDENCE CONFIDENCE.NORM CONFIDENCE.T CORREL COUNT COUNTA COUNTBLANK COUNTIF COUNTIFS COUNTUNIQUE COVAR COVARIANCE COVARIANCE.P COVARIANCE.S CRITBINOM DEVSQ EXPON.DIST F.DIST F.DIST.RT F.INV F.INV.RT F.TEST FDIST FINV FISHER FISHERINV FORECAST FORECAST.LINEAR FREQUENCY FTEST GAMMA GAMMA.DIST GAMMA.INV GAMMADIST GAMMAINV GAMMALN GAMMALN.PRECISE GAUSS GEOMEAN GROWTH HARMEAN HYPGEOM.DIST INTERCEPT KURT LARGE LINEST LOGEST LOGNORM.DIST LOGNORM.INV LOGNORMDIST MAX MAXA MAXIFS MEDIAN MIN MINA MINIFS MODE MODE.MULT MODE.SNGL NEGBINOM.DIST NORM.DIST NORM.INV NORM.S.DIST NORM.S.INV NORMDIST NORMINV NORMSDIST NORMSINV PEARSON PERCENTILE PERCENTILE.EXC PERCENTILE.INC PERCENTRANK PERCENTRANK.EXC PERCENTRANK.INC PERMUT PERMUTATIONA PHI POISSON.DIST PROB QUARTILE QUARTILE.EXC QUARTILE.INC RANK RANK.AVG RANK.EQ RSQ SKEW SKEW.P SLOPE SMALL STANDARDIZE STDEV STDEV.P STDEV.S STDEVA STDEVP STDEVPA STEYX T.DIST T.DIST.2T T.DIST.RT T.INV T.INV.2T T.TEST TDIST TINV TREND TRIMMEAN TTEST VAR VAR.P VAR.S VARA VARP VARPA WEIBULL WEIBULL.DIST Z.TEST",
 "Financial":"ACCRINT ACCRINTM AMORDEGRC AMORLINC COUPDAYBS COUPDAYS COUPDAYSNC COUPNCD COUPNUM COUPPCD CUMIPMT CUMPRINC DB DDB DISC DOLLARDE DOLLARFR DURATION EFFECT FV FVSCHEDULE INTRATE IPMT IRR ISPMT MDURATION MIRR NOMINAL NPER NPV ODDFPRICE ODDLPRICE ODDLYIELD PDURATION PMT PPMT PRICE PRICEDISC PRICEMAT PV RATE RECEIVED RRI SLN SYD TBILLEQ TBILLPRICE TBILLYIELD VDB XIRR XNPV YIELD YIELDDISC YIELDMAT",
 "Logical":"AND FALSE IF IFERROR IFNA IFS NOT OR SWITCH TRUE XOR",
 "Text":"ASC BAHTTEXT CHAR CLEAN CODE CONCAT CONCATENATE DBCS DOLLAR ENCODEURL EXACT FIND FINDB FIXED JIS JOIN LEFT LEFTB LEN LENB LOWER MID MIDB NUMBERVALUE PHONETIC PROPER REGEXEXTRACT REGEXMATCH REGEXREPLACE REGEXTEST REPLACE REPLACEB REPT RIGHT RIGHTB SEARCH SEARCHB SPLIT SUBSTITUTE T TEXT TEXTAFTER TEXTBEFORE TEXTJOIN TEXTSPLIT TRIM UNICHAR UNICODE UPPER VALUE VALUETOTEXT ARRAYTOTEXT",
@@ -507,7 +438,7 @@ var t=document.getElementById("btnFxLogical");if(t)t.title="Insert Logical Formu
 /* script[170] #amiyo-formulas-step5 (orig L5921) */
 (function(){var C=window.FXCATS,H=window.FXHELP;if(!C||!H)return;
 C.Text=["LEFT(\"Sheet\",2)","RIGHT(\"Sheet\",2)","MID(\"Sheet\",2,3)","LEN(\"Sheet\")","UPPER(\"abc\")","LOWER(\"ABC\")","PROPER(\"hello world\")","TRIM(\"  a   b  \")","CONCAT(\"a\",\"b\")","TEXTJOIN(\", \",TRUE,\"a\",\"b\",\"c\")","TEXTSPLIT(\"a,b,c\",\",\")","SUBSTITUTE(\"a-b-c\",\"-\",\"+\")","FIND(\"b\",\"abc\")","SEARCH(\"B\",\"abc\")","REPT(\"ab\",3)","TEXT(1234.5,\"#,##0.00\")","VALUE(\"12.5\")","TEXTBEFORE(\"a-b-c\",\"-\")","TEXTAFTER(\"a-b-c\",\"-\")"];
-Object.assign(H,{LEFT:"first characters",RIGHT:"last characters",MID:"characters from the middle",LEN:"length of a text",UPPER:"to capitals",LOWER:"to small letters",PROPER:"capital first letters",TRIM:"remove extra spaces",CONCAT:"join texts",TEXTJOIN:"join with a separator",TEXTSPLIT:"split into cells",SUBSTITUTE:"replace text",FIND:"position, case sensitive",SEARCH:"position, any case",REPT:"repeat a text",TEXT:"number as formatted text",VALUE:"text to number",TEXTBEFORE:"text before a delimiter",TEXTAFTER:"text after a delimiter"});
+window.__AmiyoCtx.fnHelp=H;Object.assign(H,{LEFT:"first characters",RIGHT:"last characters",MID:"characters from the middle",LEN:"length of a text",UPPER:"to capitals",LOWER:"to small letters",PROPER:"capital first letters",TRIM:"remove extra spaces",CONCAT:"join texts",TEXTJOIN:"join with a separator",TEXTSPLIT:"split into cells",SUBSTITUTE:"replace text",FIND:"position, case sensitive",SEARCH:"position, any case",REPT:"repeat a text",TEXT:"number as formatted text",VALUE:"text to number",TEXTBEFORE:"text before a delimiter",TEXTAFTER:"text after a delimiter"});
 var t=document.getElementById("btnFxText");if(t)t.title="Insert Text Formula (LEFT, MID, CONCAT, TEXTJOIN, TEXTSPLIT, SUBSTITUTE, TRIM, TEXT, …)";
 })();
 

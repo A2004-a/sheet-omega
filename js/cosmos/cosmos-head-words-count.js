@@ -579,7 +579,7 @@ function sortCmd(q){
       if(c.length===1)col=c[0];else return"Sort by which column? "+(c.length?c:M.H).map(function(h){return h.name}).join(", ")+". For example: sort by "+(c[0]||M.H[0]).name+(d?" high to low":"")+"."}
     keys.push({h:col,asc:!d||a,k:kind(M,rows,col)})}
   if(rows.length<2)return"I need at least two rows to sort.";
-  var sh=S(),C=sh.cells,cs=M.H.map(function(h){return h.c}),c1=Math.min.apply(null,cs),c2=Math.max.apply(null,cs),ids=[];
+  var sh=S(),C=sh.cells,cs=M.H.map(function(h){return h.c}),c1=SOmin(null,cs),c2=SOmax(null,cs),ids=[];
   rows.forEach(function(r){for(var c=c1;c<=c2;c++)ids.push(colL(c)+r)});
   if(protectedIds(ids))return"Some of those cells are locked. Unprotect the sheet in Review, then ask again.";
   if((sh.merges||[]).some(function(m){return m.r2>=rows[0]-1&&m.r1<=rows[rows.length-1]-1}))return"The table has merged cells. Unmerge them first, then ask me to sort.";

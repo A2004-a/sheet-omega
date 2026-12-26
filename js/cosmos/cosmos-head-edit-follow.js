@@ -578,7 +578,7 @@ function handle(){
   window.CosmosSheet.bubble("You",q);i.value="";window.CosmosSheet.bubble("COSMOS",r);return true}
 addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#btnAiExecute")&&handle()){e.stopImmediatePropagation();e.preventDefault()}},true);
 addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.target&&e.target.id==="aiPromptInput"&&handle()){e.stopImmediatePropagation();e.preventDefault()}},true);
-window.CosmosFollow={answer:answer,compose:compose,remember:remember,version:5};
+window.CosmosFollow={answer:answer,compose:compose,remember:remember,reset:function(){last=null},version:5};
 })();
 
 /* script[012] #cosmos-group-rank (orig L1554) */
@@ -772,7 +772,7 @@ function parse(q){
 
 /* ---------- computing ---------- */
 function agg(kind,v){if(!v.length)return null;var s=v.reduce(function(a,b){return a+b},0);
-  if(kind==="sum")return s;if(kind==="average")return s/v.length;if(kind==="max")return Math.max.apply(0,v);if(kind==="min")return Math.min.apply(0,v);
+  if(kind==="sum")return s;if(kind==="average")return s/v.length;if(kind==="max")return SOmax(0,v);if(kind==="min")return SOmin(0,v);
   v=v.slice().sort(function(a,b){return a-b});var h=v.length>>1;return v.length%2?v[h]:(v[h-1]+v[h])/2}
 var AGNAME={sum:"Total",average:"Average",count:"Count",median:"Median",max:"Highest",min:"Lowest"};
 function groupKey(M,r,g){var x=M.rows[r][g.c.c],t=x?String(x.text).trim():"";
@@ -911,7 +911,7 @@ function run(q){
       if(kinds[j]==="max"||kinds[j]==="min"){var who=null;if(c&&v!==null){var w=g.rows.filter(function(r){var x=M.rows[r][c.c];return x&&cellNum(x)===v})[0];if(w){var lx=M.rows[w][label.c];who=lx&&label.c!==gcols[0].c.c?String(lx.text).trim():null}}if(who)t+=" ("+who+")"}return t});
     var share=sp.share&&tot[0]?" \u00b7 "+(Math.round(g.vals[0]/tot[0]*1000)/10)+"%":"";
     return(i!==null?(i+1)+". ":"\u2022 ")+g.name+" \u2014 "+parts.join(" \u00b7 ")+share+(kinds[0]==="count"?"":" ("+plural(g.rows.length,"row")+")")+(withBar&&meas.length===1?bar(g.vals[0],mx):"")}
-  var mx=Math.max.apply(0,list.map(function(g){return g.vals[0]===null?0:g.vals[0]}));
+  var mx=SOmax(0,list.map(function(g){return g.vals[0]===null?0:g.vals[0]}));
   var titleOf=function(){return(meas.length>1?meas.map(function(c,i){return(AGNAME[kinds[i]]||"")+" "+mhead(i)}).join(", "):kinds[0]==="count"?"Rows":(AGNAME[kinds[0]]||"")+" "+mhead(0))};
   /* which city has the most / least */
   if(which){var best=list[0].vals[0],tied=list.filter(function(g){return g.vals[0]===best});

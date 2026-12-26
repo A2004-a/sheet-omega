@@ -1,87 +1,81 @@
 #!/usr/bin/env bash
+# Builds dist/Sheet-Omega.dmg: a native Swift/WebKit app for Apple Silicon and Intel. Needs only Xcode or its command line tools.
+#   SIGN_ID="Developer ID Application: …"  sign with a real certificate (default: ad-hoc)
 set -euo pipefail
-
-if [[ "$(uname -s)" != "Darwin" ]]; then
-  echo "Error: Sheet-Omega.dmg must be built on macOS (run this script on a Mac or use .github/workflows/build-mac-dmg.yml)." >&2
-  exit 1
-fi
+[[ "$(uname -s)" == "Darwin" ]] || { echo "Error: Sheet-Omega.dmg must be built on macOS (or with .github/workflows/build-mac-dmg.yml)." >&2; exit 1; }
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DESK="$ROOT/desktop"
-TAURI="$DESK/src-tauri"
+MAC="$ROOT/desktop/mac"
 DIST="$ROOT/dist"
-TMP_WORK="$(mktemp -d)"
-mkdir -p "$DIST"
-
-cleanup() {
-  rm -rf "$DESK/web-dist" "$TMP_WORK"
-}
+VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
+WORK="$(mktemp -d)"
+MOUNT=""
+cleanup() { [[ -n "$MOUNT" ]] && hdiutil detach "$MOUNT" -force >/dev/null 2>&1 || true; rm -rf "$WORK"; }
 trap cleanup EXIT
+mkdir -p "$DIST" "$WORK/stage/.background" "$WORK/AppIcon.iconset"
 
-# 1. Stage clean web bundle
-rm -rf "$DESK/web-dist"
-mkdir -p "$DESK/web-dist"
-cp "$ROOT/index.html" "$DESK/web-dist/index.html"
-cp -R "$ROOT/assets" "$ROOT/css" "$ROOT/js" "$DESK/web-dist/"
+APP="$WORK/stage/Sheet Omega.app"
+RES="$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$RES/web"
 
-# 2. Build native Apple .icns and Retina PNG icons using macOS sips + iconutil
-SRC_PNG="$ROOT/assets/apple-touch-icon.png"
-ICONS_DIR="$TAURI/icons"
-ICONSET="$TMP_WORK/AppIcon.iconset"
-mkdir -p "$ICONS_DIR" "$ICONSET"
+echo "Compiling (arm64, x86_64)…"
+for arch in arm64 x86_64; do
+  swiftc -O -swift-version 5 -target "$arch-apple-macos12.0" "$MAC/main.swift" -o "$WORK/app-$arch" & pids+=($!)
+done
+swiftc -swift-version 5 "$MAC/art.swift" -o "$WORK/art" & pids+=($!)
+for p in "${pids[@]}"; do wait "$p"; done
+lipo -create "$WORK/app-arm64" "$WORK/app-x86_64" -output "$APP/Contents/MacOS/Sheet Omega"
 
-sips -z 32 32     "$SRC_PNG" --out "$ICONS_DIR/32x32.png" >/dev/null
-sips -z 128 128   "$SRC_PNG" --out "$ICONS_DIR/128x128.png" >/dev/null
-sips -z 256 256   "$SRC_PNG" --out "$ICONS_DIR/128x128@2x.png" >/dev/null
-cp "$SRC_PNG" "$ICONS_DIR/icon.png"
+echo "Assembling app…"
+cp "$ROOT/index.html" "$RES/web/"
+cp -R "$ROOT/assets" "$ROOT/css" "$ROOT/js" "$RES/web/"
+mkdir -p "$RES/mcp"
+sed "s/OMEGA_VERSION || \"[0-9.]*\"/OMEGA_VERSION || \"$VERSION\"/" "$ROOT/desktop/mcp/sheet-omega-mcp.mjs" > "$RES/mcp/sheet-omega-mcp.mjs"
+sed "s/VERSION/$VERSION/g" "$MAC/Info.plist" > "$APP/Contents/Info.plist"
+printf 'APPL????' > "$APP/Contents/PkgInfo"
+"$WORK/art" icon "$ROOT/assets/apple-touch-icon.png" "$WORK/icon.png"
+for s in 16 32 128 256 512; do
+  sips -z $s $s "$WORK/icon.png" --out "$WORK/AppIcon.iconset/icon_${s}x${s}.png" >/dev/null
+  sips -z $((s * 2)) $((s * 2)) "$WORK/icon.png" --out "$WORK/AppIcon.iconset/icon_${s}x${s}@2x.png" >/dev/null
+done
+iconutil -c icns "$WORK/AppIcon.iconset" -o "$RES/AppIcon.icns"
+find "$APP" -name .DS_Store -delete
+xattr -cr "$APP"
+if [[ -n "${SIGN_ID:-}" ]]; then codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$APP"
+else codesign --force --sign - "$APP"; fi
+codesign --verify --deep --strict "$APP"
 
-sips -z 16 16     "$SRC_PNG" --out "$ICONSET/icon_16x16.png" >/dev/null
-sips -z 32 32     "$SRC_PNG" --out "$ICONSET/icon_16x16@2x.png" >/dev/null
-sips -z 32 32     "$SRC_PNG" --out "$ICONSET/icon_32x32.png" >/dev/null
-sips -z 64 64     "$SRC_PNG" --out "$ICONSET/icon_32x32@2x.png" >/dev/null
-sips -z 128 128   "$SRC_PNG" --out "$ICONSET/icon_128x128.png" >/dev/null
-sips -z 256 256   "$SRC_PNG" --out "$ICONSET/icon_128x128@2x.png" >/dev/null
-sips -z 256 256   "$SRC_PNG" --out "$ICONSET/icon_256x256.png" >/dev/null
-sips -z 512 512   "$SRC_PNG" --out "$ICONSET/icon_256x256@2x.png" >/dev/null
-sips -z 512 512   "$SRC_PNG" --out "$ICONSET/icon_512x512.png" >/dev/null
-sips -z 1024 1024 "$SRC_PNG" --out "$ICONSET/icon_512x512@2x.png" >/dev/null
-iconutil -c icns "$ICONSET" -o "$ICONS_DIR/icon.icns"
-
-# 3. Ensure Apple Silicon + Intel Rust targets are installed
-rustup target add aarch64-apple-darwin x86_64-apple-darwin
-
-# 4. Build Universal macOS .app + .dmg via Tauri v2 CLI (skip Finder UI script in headless/CI mode)
-export CI="${CI:-true}"
-cd "$DESK"
-run_tauri() {
-  if command -v cargo-tauri >/dev/null 2>&1; then
-    cargo tauri "$@"
-  else
-    npx --yes @tauri-apps/cli@2 "$@"
-  fi
-}
-
-if ! run_tauri build --bundles dmg --target universal-apple-darwin; then
-  echo "DMG bundler returned non-zero; building .app and packaging via hdiutil fallback..." >&2
-  run_tauri build --bundles app --target universal-apple-darwin
-fi
-
-# 5. Locate or assemble clean .dmg and verify integrity with hdiutil
-DMG_SRC="$(find "$TAURI/target" -path '*/bundle/dmg/*.dmg' | head -n 1 || true)"
-if [[ -n "${DMG_SRC:-}" && -f "$DMG_SRC" ]]; then
-  cp -f "$DMG_SRC" "$DIST/Sheet-Omega.dmg"
-else
-  APP_SRC="$(find "$TAURI/target" -path '*/bundle/macos/*.app' -maxdepth 5 | head -n 1 || true)"
-  if [[ -z "${APP_SRC:-}" || ! -d "$APP_SRC" ]]; then
-    echo "Error: Failed to locate generated .app or .dmg bundle" >&2
-    exit 1
-  fi
-  DMG_STAGE="$TMP_WORK/dmg_stage"
-  mkdir -p "$DMG_STAGE"
-  cp -R "$APP_SRC" "$DMG_STAGE/"
-  ln -s /Applications "$DMG_STAGE/Applications"
-  hdiutil create -volname "Sheet Omega" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DIST/Sheet-Omega.dmg"
-fi
-
-hdiutil verify "$DIST/Sheet-Omega.dmg"
-echo "Built & verified macOS DMG: $DIST/Sheet-Omega.dmg"
+echo "Packing disk image…"
+"$WORK/art" dmg "$WORK/bg1.png" 1; "$WORK/art" dmg "$WORK/bg2.png" 2
+tiffutil -cathidpicheck "$WORK/bg1.png" "$WORK/bg2.png" -out "$WORK/stage/.background/bg.tiff" 2>/dev/null
+ln -s /Applications "$WORK/stage/Applications"
+hdiutil create -quiet -volname "Sheet Omega" -srcfolder "$WORK/stage" -fs HFS+ -format UDRW -ov "$WORK/rw.dmg"
+MOUNT="$(hdiutil attach -readwrite -noverify -noautoopen "$WORK/rw.dmg" | sed -n 's|.*\(/Volumes/.*\)|\1|p' | head -1)"
+# Window layout needs Finder; without a desktop session (CI) the image is still valid, just unstyled.
+osascript >/dev/null 2>&1 <<OSA || echo "Finder layout skipped."
+with timeout of 20 seconds
+tell application "Finder" to tell disk "$(basename "$MOUNT")"
+  open
+  set w to container window
+  set current view of w to icon view
+  set toolbar visible of w to false
+  set statusbar visible of w to false
+  set bounds of w to {200, 120, 840, 548}
+  set o to icon view options of w
+  set arrangement of o to not arranged
+  set icon size of o to 112
+  set background picture of o to file ".background:bg.tiff"
+  set position of item "Sheet Omega.app" to {175, 186}
+  set position of item "Applications" to {465, 186}
+  update without registering applications
+  delay 1
+  close
+end tell
+end timeout
+OSA
+sync
+for _ in 1 2 3 4 5; do hdiutil detach "$MOUNT" -quiet && { MOUNT=""; break; } || sleep 1; done
+hdiutil convert -quiet "$WORK/rw.dmg" -format UDZO -imagekey zlib-level=9 -ov -o "$DIST/Sheet-Omega.dmg"
+[[ -n "${SIGN_ID:-}" ]] && codesign --force --timestamp --sign "$SIGN_ID" "$DIST/Sheet-Omega.dmg"
+hdiutil verify -quiet "$DIST/Sheet-Omega.dmg"
+echo "Built $DIST/Sheet-Omega.dmg ($(du -h "$DIST/Sheet-Omega.dmg" | cut -f1 | tr -d ' '), v$VERSION)"

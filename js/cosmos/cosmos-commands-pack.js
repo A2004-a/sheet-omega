@@ -237,7 +237,7 @@ function answer(q){
     ["summary","summarise","summarize","overview","quick","short"].forEach(take);if(left().length)return;
     var list=asked.length?asked:cols;
     return M.rows.length+" rows, "+cols.length+" columns.\n"+list.map(function(c){var v=M.rows.map(function(r){return txt(r,c)}).filter(Boolean),blank=M.rows.length-v.length,tail=blank?", "+blank+" blank":"";
-      if(c.num){var n=[];M.rows.forEach(function(r){var x=r.v[c.c];if(x&&x.n!==null)n.push(x.n)});if(/\b(id|roll|phone|mobile|serial)\b/.test(c.key))return"• "+c.name+": "+n.length+" numbers"+tail;var t=n.reduce(function(a,b){return a+b},0);return"• "+c.name+": total "+R(t)+", average "+R(t/n.length)+", lowest "+Math.min.apply(0,n)+", highest "+Math.max.apply(0,n)+tail}
+      if(c.num){var n=[];M.rows.forEach(function(r){var x=r.v[c.c];if(x&&x.n!==null)n.push(x.n)});if(/\b(id|roll|phone|mobile|serial)\b/.test(c.key))return"• "+c.name+": "+n.length+" numbers"+tail;var t=n.reduce(function(a,b){return a+b},0);return"• "+c.name+": total "+R(t)+", average "+R(t/n.length)+", lowest "+SOmin(0,n)+", highest "+SOmax(0,n)+tail}
       var u={};v.forEach(function(x){u[clean(x)]=1});return"• "+c.name+": "+v.length+" entries, "+Object.keys(u).length+" different"+tail}).join("\n")}
   /* lists */
   var uniq=/\b(unique|different|distinct)\b/.test(s);["unique","different","distinct"].forEach(take);
@@ -334,7 +334,8 @@ function paint(){
   var sheet=AmiyoApp.workbook.active,list=hidden[sheet]||[],th=document.querySelector("th.colhead");if(!th)return;
   var tb=th.closest("table");if(!tb.id)tb.id="cxGrid";var css="";
   if(list.length){var g=grid();for(var c=0;c<=g.max;c++)if(list.indexOf(txt(c,g.top))>=0){var n=c+2,s="#"+tb.id;css+=s+" col:nth-child("+n+"){width:0!important}"+s+" tr>*:nth-child("+n+"){font-size:0!important;padding:0!important;border:0!important;overflow:hidden!important;max-width:0!important}"+s+" th:nth-child("+n+") *{display:none!important}"}}
-  if(!style){style=document.createElement("style");document.head.appendChild(style)}if(style.textContent!==css)style.textContent=css}
+  if(!style){style=document.createElement("style");document.head.appendChild(style)}if(style.textContent!==css)style.textContent=css;
+  if(!!window.__amNoColCull!==!!css){window.__amNoColCull=!!css;if(AmiyoApp.numCols>100)setTimeout(function(){window.__AmiyoCtx.buildTable();AmiyoApp.renderAll()},0)}}
 /* painted via command handlers & sheet switch without 700ms polling */
 if(window.__AmiyoGridHooks)window.__AmiyoGridHooks.push(function(){if(Object.keys(hidden).length)paint()});
 function answer(q){
@@ -368,7 +369,7 @@ function answer(q){
   /* split one column */
   if(m=q.match(/^split\s+(?:the\s+)?(?:column\s+)?(.+?)(?:\s+column)?(?:\s+into\s+(.+?))?(?:\s+(?:by|on|at)\s+(space|comma|dash|hyphen|slash|[,\/|-]))?$/i)){
     var h=find(M,m[1]);if(!h)return;var key=(m[3]||"space").toLowerCase(),sep={space:/\s+/,comma:/\s*,\s*/,dash:/\s*-\s*/,hyphen:/\s*-\s*/,slash:/\s*\/\s*/}[key]||new RegExp("\\s*\\"+key+"\\s*");
-    var pieces=M.rows.map(function(r){return r.v[h.c].t.trim().split(sep)}),n=Math.min(6,Math.max.apply(0,pieces.map(function(p){return p.length})));
+    var pieces=M.rows.map(function(r){return r.v[h.c].t.trim().split(sep)}),n=Math.min(6,SOmax(0,pieces.map(function(p){return p.length})));
     var heads=m[2]?m[2].split(/\s*(?:,|\band\b)\s*/i):[];if(heads.length)n=Math.max(2,heads.length);
     if(!pieces.some(function(p){return p.length>1}))return"No "+h.name+" value contains a "+key+", so there is nothing to split.";
     change(function(){for(var j=0;j<n;j++){var c=h.c+1+j;A.structure.insertCol(c);put(c,g.top,heads[j]||h.name+" "+(j+1))}M.rows.forEach(function(r,i){for(var j=0;j<n;j++){var p=pieces[i];put(h.c+1+j,r.r,(j===n-1?p.slice(j).join(" "):p[j])||"")}})});paint();
@@ -1146,7 +1147,7 @@ function me(q){
       var arr=Object.keys(G).map(function(k){return{label:G[k].label,res:calc(ag,col,G[k].rows,X),n:G[k].rows.length}}).filter(function(o){return o.res.n});
       if(!arr.length)return;arr.sort(function(a,b){return b.res.v-a.res.v});
       var all=calc(ag,col,X.M.rows,X);
-      return NAME[ag]+" "+col.name+" by "+g.name+" ("+arr.length+" group"+(arr.length===1?"":"s")+"):\n"+arr.slice(0,25).map(function(o,i){var mx=Math.max.apply(0,arr.map(function(z){return Math.abs(z.res.v)}))||1,bar=" "+new Array(Math.max(1,Math.round(Math.abs(o.res.v)/mx*10))+1).join("\u2588");return(i+1)+". "+o.label+" \u2014 "+r2(o.res.v)+(o.res.who?" ("+o.res.who.join(", ")+")":" ("+o.n+(o.n===1?" row)":" rows)"))+bar}).join("\n")+"\n"+(ag==="avg"?"Overall average: ":ag==="sum"?"Grand total: ":"All rows: ")+r2(all.v)}}
+      return NAME[ag]+" "+col.name+" by "+g.name+" ("+arr.length+" group"+(arr.length===1?"":"s")+"):\n"+arr.slice(0,25).map(function(o,i){var mx=SOmax(0,arr.map(function(z){return Math.abs(z.res.v)}))||1,bar=" "+new Array(Math.max(1,Math.round(Math.abs(o.res.v)/mx*10))+1).join("\u2588");return(i+1)+". "+o.label+" \u2014 "+r2(o.res.v)+(o.res.who?" ("+o.res.who.join(", ")+")":" ("+o.n+(o.n===1?" row)":" rows)"))+bar}).join("\n")+"\n"+(ag==="avg"?"Overall average: ":ag==="sum"?"Grand total: ":"All rows: ")+r2(all.v)}}
   /* (1)+(3) one or several clauses */
   var names=/\bwith names?\b|\bwho\b/i.test(s);
   var mm=new RegExp("^("+AGW+")\\s*(?:,|&|\\band\\b|\\bplus\\b)\\s*("+AGW+")(?:\\s*(?:,|&|\\band\\b)\\s*("+AGW+"))?\\s+(?:of\\s+)?(.+)$","i").exec(s);
@@ -1442,8 +1443,8 @@ function nums(rows,c){var o=[];rows.forEach(function(r){var x=r.v[c.c];if(x&&x.n
 function agg(k,a){if(!a.length)return null;
   if(/^(?:total|sum)$/.test(k))return a.reduce(function(x,y){return x+y},0);
   if(/^(?:average|avg|mean)$/.test(k))return a.reduce(function(x,y){return x+y},0)/a.length;
-  if(/^(?:minimum|min)$/.test(k))return Math.min.apply(null,a);
-  if(/^(?:maximum|max)$/.test(k))return Math.max.apply(null,a);
+  if(/^(?:minimum|min)$/.test(k))return SOmin(null,a);
+  if(/^(?:maximum|max)$/.test(k))return SOmax(null,a);
   var b=a.slice().sort(function(x,y){return x-y}),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2}
 var NAMEK={total:"Total",sum:"Total",average:"Average",avg:"Average",mean:"Average",minimum:"Lowest",min:"Lowest",maximum:"Highest",max:"Highest",median:"Median"};
 function groups(s,M,C,NC){

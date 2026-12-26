@@ -1,0 +1,174 @@
+/* Modern layer: loaded last. Plain system type, quiet surfaces, two-row ribbon, Search Hub and chart styles. */
+:root{--font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,Arial,sans-serif;--font-code:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root:not([data-theme]){--ink:#1f2328;--ink-soft:#f3f4f6;--cream:#f7f8f9;--paper:#fff;--paper-2:#f3f4f6;--line:#dfe2e6;--line-soft:#eceef1;--text:#1f2328;--text-muted:#5f6872;--teal:#0f766e;--teal-soft:#e2f3f1;--teal-deep:#0b5d57;--amber:#0f766e;--amber-soft:#e8f5f3;--amber-deep:#0b5d57;--amber-glow:rgba(15,118,110,.22);--head-bg:#f3f4f6;--head-fg:#4b545d}
+[data-theme]{--head-bg:var(--cream);--head-fg:var(--text-muted)}
+body{font-family:var(--font-ui);-webkit-font-smoothing:antialiased}
+body .icon{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+
+/* top bar */
+#excelRibbonBar{background:var(--paper)!important}
+#excelRibbonBar .amiyo-oneline{height:44px;background:var(--cream)!important;border-bottom:1px solid var(--line);gap:0}
+#excelRibbonBar #mainMenubar{gap:0;margin:0;padding:0 4px}
+#excelRibbonBar .menu-btn,#excelRibbonBar .ribbon-tab{font:500 13px/1 var(--font-ui)!important;letter-spacing:0;min-width:0;height:28px;min-height:0;padding:0 9px;border:0!important;border-radius:7px;background:none;color:var(--text);box-shadow:none!important;transform:none!important}
+#excelRibbonBar .menu-btn:hover,#excelRibbonBar .ribbon-tab:hover{background:var(--line-soft);color:var(--text)}
+#excelRibbonBar .ribbon-tabs-header{flex:1 1 auto;min-width:0;overflow-x:auto!important;gap:1px}
+#excelRibbonBar .ribbon-tab{color:var(--text-muted)}
+#excelRibbonBar .ribbon-tab.active{background:var(--teal-soft)!important;color:var(--teal-deep)!important;font-weight:600!important}
+[data-theme=obsidian] #excelRibbonBar .ribbon-tab.active,[data-theme=cyber] #excelRibbonBar .ribbon-tab.active{color:var(--teal)!important}
+#soSearchBtn{display:flex;align-items:center;gap:8px;flex:0 0 auto;width:clamp(120px,15vw,230px);height:30px;margin:0 10px 0 8px;padding:0 8px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--text-muted);font:13px var(--font-ui);cursor:pointer}
+#soSearchBtn:hover{border-color:var(--teal);color:var(--text)}
+#soSearchBtn span{flex:1;text-align:left;white-space:nowrap;overflow:hidden}
+#soSearchBtn kbd,#soHub kbd{font:11px var(--font-ui);color:var(--text-muted);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+/* ribbon: tools stacked in two rows so far more of them are visible at once */
+#excelRibbonBar .ribbon-shelves-container{min-height:0;padding:6px 10px 4px;scrollbar-width:none}
+#excelRibbonBar .ribbon-shelf{gap:0}
+@media (min-width:768px){
+#excelRibbonBar .ribbon-shelf .ribbon-group{display:grid;grid-auto-flow:column;grid-template-rows:27px 27px;gap:2px;align-items:center;padding:0 9px 13px;border-right:1px solid var(--line)}
+#excelRibbonBar .ribbon-shelf .ribbon-group:last-child{border-right:0}
+#excelRibbonBar .ribbon-group .tb-btn,#excelRibbonBar .ribbon-group .tb-select{height:27px;min-height:0;width:100%}
+}
+#excelRibbonBar .ribbon-group-label{bottom:-1px;font:500 10px var(--font-ui);text-transform:none;letter-spacing:0;opacity:.85}
+#excelRibbonBar .tb-btn{font:12.5px var(--font-ui);border-radius:6px;gap:5px;padding:0 7px;justify-content:flex-start}
+#excelRibbonBar .tb-btn:hover{background:var(--line-soft);border-color:transparent}
+#excelRibbonBar .tb-btn.active{background:var(--teal-soft);color:var(--teal-deep)}
+#excelRibbonBar .tb-btn.so-ic{justify-content:center;padding:0 5px}
+#excelRibbonBar .tb-btn.primary{background:var(--teal);color:#fff}
+#excelRibbonBar .tb-select{font:12.5px var(--font-ui);max-width:132px;border-radius:6px;border-color:var(--line)}
+#excelRibbonBar .tb-color{width:28px;height:24px;border-radius:6px}
+#excelRibbonBar #btnHomeJump,#excelRibbonBar [id$="Jump"].tb-btn{border:1px solid var(--line)!important;box-shadow:none!important;background:var(--paper);color:var(--text)!important;font-weight:500;height:30px;min-height:0}
+.amiyo-rb-arrow{background:var(--paper)!important;color:var(--text)!important}
+
+/* formula bar and views */
+.formula-bar-container{background:var(--paper);border-bottom:1px solid var(--line)}
+#formulaInput{font-family:var(--font-code)!important;font-size:13px;background:var(--paper)!important;border-radius:7px}
+#formulaInput:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px var(--amber-glow)}
+.cell-ref-box{font-family:var(--font-ui)!important;font-weight:600;border-radius:7px}
+#btnInlineCmdBar,#selectionDimBox{display:none!important}
+#datasetViewsBar{background:var(--paper)!important;border-bottom:1px solid var(--line)}
+#datasetViewsBar button{font:500 12.5px var(--font-ui)!important;gap:6px;box-shadow:none!important}
+#datasetViewsBar .view-tab-btn{border:0!important;border-radius:7px;color:var(--text-muted);padding:0 9px;height:26px;display:inline-flex;align-items:center}
+#datasetViewsBar .view-tab-btn.active{background:var(--teal-soft);color:var(--teal-deep);font-weight:600!important}
+[data-theme=obsidian] #datasetViewsBar .view-tab-btn.active,[data-theme=cyber] #datasetViewsBar .view-tab-btn.active{color:var(--teal)}
+#datasetViewsBar .view-action-btn{border:1px solid var(--line)!important;border-radius:7px;background:var(--paper)}
+#navSidebar.collapsed .sidebar-title .icon{width:18px;height:18px}
+
+/* grid */
+#sheet td.cell{font-family:var(--font-ui);font-size:13px;font-variant-numeric:tabular-nums}
+#sheet th.colhead,#sheet th.rowhead,#sheet th.corner{background:var(--head-bg);color:var(--head-fg);font:500 12px var(--font-ui)}
+#sheet th.colhead{height:28px}
+#sheet th.colhead.hl,#sheet th.rowhead.hl{background:var(--teal-soft);color:var(--teal-deep);font-weight:650}
+[data-theme=obsidian] #sheet th.hl,[data-theme=cyber] #sheet th.hl{background:var(--line);color:var(--teal)}
+#sheet td.vg-cs{border-bottom:1px solid var(--line-soft)}
+#sheet th,#sheet td{border-color:var(--line-soft)}
+#sheet td.cell.selected{box-shadow:none;background:var(--paper)}
+.tabbar{background:var(--cream)!important}
+.sheet-tab{font:500 12.5px var(--font-ui)!important;border-radius:7px!important;color:var(--text-muted)}
+.sheet-tab.active{background:var(--paper)!important;color:var(--text)!important;box-shadow:0 0 0 1px var(--line)}
+.tab-add{color:var(--text-muted)!important;border-color:var(--line)!important}
+.statusbar,.statusbar *{font-family:var(--font-ui)!important}
+
+/* charts */
+#sheetViewContainer .am-chart{border-radius:12px;border-color:var(--line);box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.10);background:var(--paper);transition:box-shadow .15s}
+#sheetViewContainer .am-chart:hover{box-shadow:0 1px 2px rgba(15,23,42,.08),0 12px 32px rgba(15,23,42,.16)}
+.am-chart .am-chart-head{height:34px;flex-basis:34px;background:none;border:0;padding:2px 6px 0 14px}
+.am-chart .am-chart-title{font-size:13.5px;font-weight:600}
+.am-chart .am-chart-btn{display:inline-flex;align-items:center;justify-content:center;min-width:26px;min-height:24px;font:600 10px var(--font-ui);opacity:0;transition:opacity .12s}
+.am-chart:hover .am-chart-btn,.am-chart:focus-within .am-chart-btn{opacity:1}
+@media (hover:none){.am-chart .am-chart-btn{opacity:1}}
+#chTip{position:fixed;z-index:100100;display:none;pointer-events:none;max-width:320px;padding:8px 11px;border-radius:9px;background:rgba(24,28,33,.95);color:#fff;font:12px/1.55 var(--font-ui);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#chTip b{display:block;font-weight:600;margin-bottom:2px}
+#chTip div{display:flex;align-items:center;gap:7px}
+#chTip i{width:9px;height:9px;border-radius:3px;flex:none}
+#chTip span{flex:1;opacity:.85}
+#chTip strong{font-weight:600;font-variant-numeric:tabular-nums;margin-left:12px}
+@media (prefers-reduced-motion:no-preference){.ch-enter{animation:chIn .32s ease-out}}
+@keyframes chIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Search Hub */
+#soHub{position:fixed;inset:0;z-index:100200;display:none;justify-content:center;align-items:flex-start;padding-top:min(11vh,100px);background:rgba(12,17,24,.36)}
+#soHub.show{display:flex}
+#soHub .hub-box{width:min(760px,94vw);max-height:74vh;display:flex;flex-direction:column;overflow:hidden;background:var(--paper);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 64px rgba(0,0,0,.32);font:13px/1.4 var(--font-ui)}
+#soHub .hub-top{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;color:var(--text-muted)}
+#soHub .hub-top .icon{width:19px;height:19px}
+#soHub #soHubIn{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:18px var(--font-ui);height:28px;padding:0}
+#soHub .hub-tabs{display:flex;gap:4px;padding:0 12px 10px;border-bottom:1px solid var(--line);overflow-x:auto}
+#soHub .hub-tabs button{border:0;background:none;color:var(--text-muted);padding:5px 11px;border-radius:7px;font:12.5px var(--font-ui);cursor:pointer;white-space:nowrap}
+#soHub .hub-tabs button:hover{color:var(--text)}
+#soHub .hub-tabs button[aria-selected=true]{background:var(--teal-soft);color:var(--text);font-weight:600}
+#soHub .hub-geo{display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:12px;color:var(--text-muted);border-bottom:1px solid var(--line)}
+#soHub .hub-geo input{width:170px;height:25px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--text);padding:0 8px;font:12px var(--font-ui)}
+#soHubList{overflow:auto;padding:6px 8px 8px;overscroll-behavior:contain}
+#soHub .hub-grp{padding:10px 8px 4px;font-size:12px;font-weight:600;color:var(--text-muted)}
+#soHub .hub-grp em{font-weight:400;font-style:normal;margin-left:4px}
+#soHub .hub-it{display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:8px;cursor:pointer}
+#soHub .hub-it.on{background:var(--teal-soft)}
+#soHub .hub-it .t{flex:1;min-width:0}
+#soHub .hub-it b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soHub .hub-it .t span{display:block;font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soHub .hub-it .t i{font-style:normal;color:var(--success)}
+#soHub .hub-it .s{display:flex;gap:5px;flex:none;max-width:45%}
+#soHub .hub-it .s small{font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soHub .hub-it .s button{border:1px solid var(--line);background:var(--paper);color:var(--text);border-radius:6px;padding:3px 8px;font:12px var(--font-ui);cursor:pointer;white-space:nowrap}
+#soHub .hub-it .s button:hover{border-color:var(--teal)}
+#soHub .hub-empty{padding:28px;text-align:center;color:var(--text-muted)}
+#soHub .hub-foot{padding:8px 16px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--line);min-height:33px;box-sizing:border-box}
+
+/* Mac app: the top bar is the title bar, so leave room for the window buttons */
+html.so-mac:not(.so-full) #amiyoOneLine .wordmark-wrap{margin-left:68px!important}
+
+/* header: menus and search on the first row, every ribbon tab visible on the second */
+@media (min-width:768px){
+#excelRibbonBar #amiyoOneLine{height:auto;min-height:0;flex-wrap:wrap;row-gap:0;padding:5px 12px 0;overflow:hidden}
+#amiyoOneLine #soSearchBtn{order:2;margin-left:auto}
+#amiyoOneLine .nav-controls{order:3;margin-left:0!important;padding-left:0!important;padding-right:0!important}
+#amiyoOneLine .nav-controls::before,#amiyoOneLine .ribbon-tabs-header::before{display:none}
+#amiyoOneLine .ribbon-tabs-header{order:9;flex:1 0 100%;padding:3px 0 5px!important;height:auto}
+#amiyoOneLine .ribbon-tab{padding:0 11px}
+#amiyoOneLine .wordmark-wrap{margin:0;padding:2px 6px 2px 0;position:static;box-shadow:none!important;background:none!important}
+}
+#excelRibbonBar #btnHomeJump{position:static!important;align-self:center;margin:0 10px 13px 4px;order:99}
+
+/* the same four number buttons were in the Home tab twice */
+#shelfHome #btnNumPercent,#shelfHome #btnNumComma,#shelfHome #btnIncDec,#shelfHome #btnDecDec{display:none}
+#soHub .hub-top,#soHub .hub-tabs,#soHub .hub-geo,#soHub .hub-foot{flex:none}
+#soHubList{flex:1 1 auto;min-height:0}
+@media (min-width:768px) and (max-width:1260px){
+#excelRibbonBar #amiyoOneLine .menu-btn{padding:0 6px}
+#amiyoOneLine #soSearchBtn{width:104px}
+#amiyoOneLine #soSearchBtn kbd{display:none}
+#amiyoOneLine #amiyoThemeSelect{max-width:96px}
+#amiyoOneLine .nav-controls,#amiyoOneLine{gap:4px}
+}
+@media (min-width:768px) and (max-width:1080px){#amiyoOneLine .wordmark-wrap .wordmark span{display:none}}
+
+/* studio panels and tools */
+.st-modal .modal-body{font:13px/1.5 var(--font-ui);display:flex;flex-direction:column;gap:12px}
+.st-modal .sim-panel{flex-direction:column;gap:12px}
+.st-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.st-form label,.st-lab{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--text-muted)}
+.st-form input,.st-form select,.st-lab input,.st-lab textarea{width:100%;box-sizing:border-box;height:30px;font:13px var(--font-ui);color:var(--text)}
+.st-lab textarea{height:auto;font-family:var(--font-code);resize:vertical;padding:6px 8px}
+.st-chk{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.st-modal .pipeline-flow{display:flex;flex-wrap:wrap;gap:6px 16px}
+.st-modal p{margin:0}.st-dim{color:var(--text-muted);font-size:12px;font-weight:400}
+.st-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.st-err{color:#b42318;background:#fef3f2;border:1px solid #fecdca;border-radius:7px;padding:8px 10px}
+[data-theme=obsidian] .st-err,[data-theme=cyber] .st-err{color:#fda29b;background:#3a1512;border-color:#7a271a}
+.st-scroll{overflow:auto;max-height:320px;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.st-table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+.st-table th,.st-table td{padding:5px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line-soft);max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.st-table thead th{position:sticky;top:0;background:var(--cream);color:var(--text-muted);font-weight:600;z-index:1}
+.st-table .n{text-align:right;font-variant-numeric:tabular-nums}
+.st-heat td{background:color-mix(in srgb,var(--teal) var(--h),var(--paper))}
+.st-item{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line-soft)}
+.st-item>.st-dim:nth-of-type(1){flex:1}.st-item.bad b{color:#b42318}
+#healthMetricsGrid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:8px}
+.st-stat{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.st-stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.st-stat span{color:var(--text-muted);font-size:12px}.st-stat.bad b{color:#b54708}
+.st-link{border:0;background:none;color:var(--teal);font:inherit;cursor:pointer;padding:0 2px;text-decoration:underline}
+.st-modal code{font-family:var(--font-code);font-size:12px}.st-modal ol{margin:6px 0;padding-left:22px}
+.modal-title{font:600 16px/1.3 var(--font-ui)!important;letter-spacing:0}
+.st-modal .tb-btn:not(.primary):not(.modal-close){border:1px solid var(--line);background:var(--paper)}
+#healthDiagnosticsLog,#pipelineExecutionLog,#gsResultBox,#tmExplanationBox{font-family:var(--font-ui)!important;font-size:13px!important}
+#modalHealthScore{font-family:var(--font-ui)!important;font-style:normal!important}
+.st-modal input.tb-select,.st-modal select.tb-select,.st-modal textarea.tb-select{background-color:var(--paper)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:6px}

@@ -22,7 +22,7 @@
     }
     if (_pdfPromise) return _pdfPromise;
     _pdfPromise = new Promise(function(resolve) {
-      if (typeof navigator !== "undefined" && navigator.onLine === false) { resolve(false); return; }
+      if (window.__soNative || typeof navigator !== "undefined" && navigator.onLine === false) { resolve(false); return; }   /* the Mac app prints to PDF itself */
       loadExt("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", function(ok) {
         if (!ok) { resolve(false); return; }
         loadExt("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js", function(ok2) {

@@ -39,16 +39,106 @@ Click any package below to download directly, or browse all assets on the [Relea
 
 ---
 
+## New in 0.8.0
+
+- **Ready tasks**: 38 small jobs that read your own column headings, such as removing repeated rows, a summary by group, a cross table, comparing two sheets or marking late dates. One Undo takes a task back. They replace 260 old "tasks" that wrote made-up values into fixed cells.
+- **All commands**: one searchable list of the buttons and formula functions that really exist. It replaces the old "1000+ features" list, where many entries did nothing or something else.
+- **Side panel**: sheets, columns, charts and history in four tabs.
+- **Checkpoints** are kept on this computer after a restart (the last 15).
+- **App view**: show a workbook without the editing tools, as look only, or look and add records. Nothing is published.
+- **Query Studio**: a new window, saved queries, and questions such as "average pay of Ops" now filter correctly.
+- **Fixed**: Sum could write over a filled cell; "highlight them" after an answer; repeating events in calendar files; "Item 2" now sorts before "Item 10".
+
+## New in 0.7.0
+
+**AI control.** Claude Code, Codex and OpenCode can work in the open workbook through MCP: 33 tools for the visible cursor (click, drag, scroll, type), cells, formulas, views, files, repeated steps and saved automations. It is off until you turn it on. The helper only listens on this computer and needs a token.
+
+1. Press **AI control** next to the view tabs and turn it on. Choose Full control, Ask me first or Look only.
+2. Copy the line for your app from that panel, or run the installer (needs Node 18 or newer):
+
+```bash
+node desktop/mcp/sheet-omega-mcp.mjs install claude
+```
+
+Use `codex` or `opencode` in place of `claude`. Inside the Mac app the helper is at `Sheet Omega.app/Contents/Resources/mcp/`. Pause and Stop stay on screen while an AI app works.
+
+- **What-If Studio**: reach a goal by changing any number, what matters most, scenarios side by side, range of outcomes, table of results.
+- **Build**: 25 ready-made workbooks of linked sheets (loan, invoice, payroll, cash book, forecast and more) with a preview, any number of rows, currency and colour.
+- **Lineage**: where a number comes from, in words, step by step, with marks on the sheet.
+- **Health check**: 16 kinds of problem, each with an explanation, a repair you can undo, or Ignore.
+
+## New in 0.6.0
+
+A second pass over the eight views.
+
+- **Table**: saved views, choose and hide columns, row height, set one value in many records, add a typed or formula column, rename, and facts about each column.
+- **Record**: sort the list, hide fields, print one record. **Form**: keeps an unfinished answer, starting answers, "only show when", question order, full screen.
+- **Kanban**: filter by person, select several cards and move them together, drag a card to an exact place.
+- **Calendar**: a year page, `.ics` import, drag an event's edge to change its end, colour by any choice column.
+- **Timeline**: critical path, "Fix overlaps", link tasks by dragging, save as a picture.
+- **Chart & 3D**: target line, a gauge with a goal, click a bar to see its records, highest and lowest in words. Date-grouped charts on a sheet now follow the data.
+- **Dashboard**: date ranges compared with the time before, goals, notes, full screen, a written summary (Reports) and a line for every column (Summary).
+
+## New in 0.5.0
+
+All eight views next to the sheet were rebuilt or reworked. They edit the same cells as the sheet, so undo, formulas and checks still apply.
+
+- **Table**: coloured choices, tick boxes, keyboard movement, a second sort with Shift, number and date range filters, endless rows.
+- **Record** and **Form**: the right input for each column, dropdown choices, required fields and checks before saving.
+- **Kanban**: drag cards, rows by a second column, search, sort, choose the card fields.
+- **Calendar**: events over several days, month, week and list, and a tray for records with no date.
+- **Timeline**: zoom from day to quarter, groups, colours, and arrows from a "Depends on" column.
+- **Chart & 3D**: 24 flat and 7 3D charts, group, split, total or average, saved charts, and "Put on sheet".
+- **Dashboard**: key figures and charts picked from your columns. Click a bar to filter, or add, move and change cards.
+- **Total rows are safe**: new records go above the Total row and its formulas grow with them.
+
+## New in 0.4.0
+
+- **583 real templates.** 403 of the 323 AI templates and 260 tables combined were filler. Each now has its own columns, dropdowns, formulas and totals, empty and ready to fill, with sample data, or headings only.
+- **Build your own table**: choose columns, types, dropdowns, formulas, totals and colours with a live preview, then save it as your own template.
+- **Endless scrolling**: the sheet grows as you scroll, up to 1,048,576 rows and 16,384 columns.
+- **Better grid**: long text runs over empty cells, `####` for numbers that don't fit, several separate selections, drag to move, suggestions while typing, Alt+Enter for a new line.
+- **Filters** belong to their sheet, are saved, have an "Only" button, and can be kept as named filter views.
+- **Linked dropdowns** and **Protect formulas only**, both in the Data menu.
+- **Excel files keep more**: dropdowns, input rules, live colour rules, frozen panes and newer functions such as `XLOOKUP`.
+
+## New in 0.3.0
+
+- **COSMOS answers were rechecked** with 520 phrases and commands typed into the real chat box, and the wrong ones fixed: "how many boys and girls", "class 10", "top 2 in each city", "is Ram the topper", and follow-ups such as "his fees" or "only girls".
+- **Reports and dashboards use your table only.** They used to fill in sample business figures.
+- **More it can do**: pivot tables, forecasts, outliers, percentiles, grade rules, running totals, bands, calculated columns, drop-downs, splitting dates, SQL, unit conversion, histogram and scatter charts.
+- **The panel's controls work**: modes, settings, history search, New Chat, the change log, and attaching Excel, CSV or JSON files.
+- COSMOS follows written rules. It is not an AI model and works offline.
+
+## New in 0.2.0
+
+- **Fast formulas on large tables**: 1,000 lookups on 20,000 rows take about 0.1 s instead of 4 to 10 s, and `SUM` over a million rows about 0.25 s.
+- **34 more functions** (544 in all): matrix factors, `EIGENVALUES`, `SVD`, `FFT`, `POLYFIT`, `SOLVE`, `QUERY`, `FUZZYMATCH`, `RUNNINGTOTAL` and others.
+- **SQL on sheets** in Query Studio, with joins and grouping, plus plain-language questions.
+- **Solver, Advanced Filter, Analysis Tools and Fuzzy Join** in the Data tab.
+- **What-If, Health, Workflow and Cell History** panels now do real work; many of their buttons had no code behind them.
+
+## New in 0.1.0
+
+- **Search Hub** (`Cmd/Ctrl+K`): commands, functions, every cell, a calculator, 22 open data, paper and reference sources, and 21 web engines.
+- **Large workbooks**: up to 1,048,576 rows and 4 million cells per import, saved in the background.
+- **Modern charts**: 5 new types, instant tooltips, dark mode, SVG export, up to 20,000 points.
+- **Native Mac app**: menus, Open and Save, file associations, printing. Build it with `bash desktop/build_dmg.sh`.
+
+The audit, measurements and roadmap are in [docs/AUDIT-AND-COMPARISON.md](docs/AUDIT-AND-COMPARISON.md). The downloads above are still v0.0.1 until a new release is published.
+
+---
+
 ## Core Capabilities
 
 - **Dynamic Array Spill Engine**: Supports array-returning formulas (`SEQUENCE`, `TRANSPOSE`, `UNIQUE`, `SORT`, `SORTBY`, `FILTER`, `TAKE`, `DROP`, `CHOOSECOLS`, `CHOOSEROWS`, `HSTACK`, `VSTACK`, `TOCOL`, `TOROW`, `WRAPROWS`, `WRAPCOLS`, `EXPAND`, `MAP`, `REDUCE`, `SCAN`, `MAKEARRAY`, `BYROW`, `BYCOL`, `GROUPBY`), `#SPILL!` collision detection, spill reference (`#`) tracking, and workbook persistence.
 - **Incremental Dependency & Formula Engine**: Dependency graph and reverse-dependency recalculation, cross-sheet references, circular-reference detection, `LET`/`LAMBDA` support, and CSV injection sanitization (`buildSafeCsv`) on export.
 - **Virtualized High-Scale Grid**: Sparse virtual row rendering verified across `10,000`, `50,000`, and `100,000` rows, persistent merged cells across virtual scroll (`210+` merged ranges verified), arbitrary freeze panes (`freezePanes(r, c)`), AutoFilter, multi-column sort, Flash Fill, conditional formatting rules, and data validation.
-- **19 Chart Types**: Column, Bar, Line, Combo, Stacked, Area, Pie, Doughnut, Scatter, Histogram, Waterfall, Radar, Bubble, Box & Whisker, Funnel, Treemap, Pareto, Candlestick, and Sunburst with live cell binding.
+- **24 Chart Types**: Heatmap, Lollipop, Slope, Gauge, Small multiples, Column, Bar, Line, Combo, Stacked, Area, Pie, Doughnut, Scatter, Histogram, Waterfall, Radar, Bubble, Box & Whisker, Funnel, Treemap, Pareto, Candlestick, and Sunburst with live cell binding.
 - **Pivot Tables & Slicers**: Multi-value aggregations (`sum`, `distinct`, `median`, `stdev`, etc.), `% of grand/row/column`, report filtering, sorting, and interactive slicers.
 - **9 Workspace Views**: Sheet Grid, Table, Record, Form, Kanban, Calendar, Timeline, Chart & 3D, and memoized Dashboard.
 - **Number Formatting, Links & Import/Export**: Custom format codes, US / European (`number_eu`) / Indian (`number_in`) grouping, accounting red negatives, fractions, dates, arbitrary text rotation, internal `#Sheet!Cell` and validated external `HYPERLINK` navigation, Print Preview HTML export, JSON snapshot recovery, and `.xlsx`/`.csv`/`.json` import and export via bundled SheetJS (`xlsx.full.min.js`).
-- **Audited Feature Catalog**: `1,013` tracked items across `30` categories classified accurately as `ENABLED` (`915`), `PARTIAL` (`49`), or `UNSUPPORTED` (`49`).
+- **Audited Feature Catalog**: `1,013` tracked items across `30` categories classified accurately as `ENABLED` (`940`), `PARTIAL` (`49`), or `UNSUPPORTED` (`24`).
 
 ---
 
@@ -71,13 +161,13 @@ python desktop/build_exe.py
 ```
 
 ### 3. macOS Universal `.dmg` (`Sheet-Omega.dmg`)
-Requires macOS with Xcode Command Line Tools, Rust (`rustup`), and Node.js:
+Requires only macOS with the Xcode Command Line Tools:
 
 ```bash
 bash desktop/build_dmg.sh
 ```
 
-Or run the **Build macOS DMG** workflow in GitHub Actions (`.github/workflows/build-mac-dmg.yml`), which builds on `macos-15-intel` targeting `universal-apple-darwin` and attaches `Sheet-Omega.dmg` on version tags (`v*`).
+Or run the **Build macOS DMG** workflow in GitHub Actions (`.github/workflows/build-mac-dmg.yml`), which builds the native Swift app for Apple Silicon and Intel and attaches `Sheet-Omega.dmg` on version tags (`v*`).
 
 ### 4. Android (`Sheet-Omega.apk`)
 Requires Python (with Pillow), Android SDK Build Tools (`36.0.0` + Platform `android-34`), and JDK 11+:
@@ -117,7 +207,7 @@ Verified in Chromium via Playwright (`0` page, console, and HTTP errors):
 │   ├── data/                         # Verified feature, table, template, and workflow catalogs
 │   ├── tests/                        # Formula, interactive, and 17-domain QA suites
 │   └── vendor/                       # Bundled SheetJS (xlsx.full.min.js)
-├── desktop/                          # Tauri v2 desktop wrapper, NSIS installer, macOS DMG script
+├── desktop/                          # Native Mac app (Swift), Tauri v2 Windows wrapper, NSIS installer
 ├── android/                          # Native Android WebView shell & APK build script
 └── .github/workflows/                # Universal macOS DMG GitHub Actions pipeline
 ```

@@ -1,3 +1,6 @@
+/* Math.min/max.apply without the argument limit (Chrome throws above ~120k values) */
+window.SOmin=function(_,a){for(var m=Infinity,i=0,n=a?a.length:0;i<n;i++)m=Math.min(m,a[i]);return m};
+window.SOmax=function(_,a){for(var m=-Infinity,i=0,n=a?a.length:0;i<n;i++)m=Math.max(m,a[i]);return m};
 window.__AmiyoGridHooks=window.__AmiyoGridHooks||[];window.__AmiyoDataVer=window.__AmiyoDataVer||1;window.__amiyoBumpDataVer=function(){window.__amiyoDataVer=(window.__amiyoDataVer||1)+1};
 /* === Early Boot Hooks & Guards === */
 

@@ -171,7 +171,7 @@ B.add(20,function(M,P){var t=P.text;if(F.editing(P)||/ (chart|graph|plot) /.test
   if(P.left(ign).length)return;var ns=want.filter(function(c){return c.type==="num"});if(!ns.length)ns=nums(M);
   var groups=others.map(function(v){return{v:v.v,rows:M.rows.filter(function(r){return r.v[v.col.c].t.toLowerCase()===v.v.toLowerCase()})}});
   var out=[others.map(function(v){return v.v}).join(" vs ")+" ("+groups.map(function(g){return g.rows.length+" rows"}).join(" vs ")+"):"];
-  ns.forEach(function(c){var av=groups.map(function(g){var x=vals(g.rows,c);return x.length?sum(x)/x.length:0}),tot=groups.map(function(g){return sum(vals(g.rows,c))}),best=av.indexOf(Math.max.apply(0,av));
+  ns.forEach(function(c){var av=groups.map(function(g){var x=vals(g.rows,c);return x.length?sum(x)/x.length:0}),tot=groups.map(function(g){return sum(vals(g.rows,c))}),best=av.indexOf(SOmax(0,av));
    out.push("• Average "+c.name+": "+av.map(F.fmt).join(" vs ")+" → "+groups[best].v+" is higher\n• Total "+c.name+": "+tot.map(F.fmt).join(" vs "))});
   return out.join("\n")}
  /* gap from the top / bottom / average */
@@ -179,7 +179,7 @@ B.add(20,function(M,P){var t=P.text;if(F.editing(P)||/ (chart|graph|plot) /.test
   var c=want.filter(function(c){return c.type==="num"})[0]||nums(M)[0];if(!c)return;
   if(P.left(/^(how|far|behind|gap|short|difference|away|top|highest|best|topper|average|below|lowest)$/).length)return;
   var me=rowOf(M,names[0].v)[0].v[c.c].n,all=vals(M.rows,c);if(me===null||!all.length)return;
-  var avg=/ average /.test(t),target=avg?sum(all)/all.length:/ (lowest|bottom) /.test(t)?Math.min.apply(0,all):Math.max.apply(0,all),label=avg?"average":/ (lowest|bottom) /.test(t)?"lowest":"top";
+  var avg=/ average /.test(t),target=avg?sum(all)/all.length:/ (lowest|bottom) /.test(t)?SOmin(0,all):SOmax(0,all),label=avg?"average":/ (lowest|bottom) /.test(t)?"lowest":"top";
   var rank=all.filter(function(x){return x>me}).length+1;
   return names[0].v+"'s "+c.name+" is "+F.fmt(me)+", "+(me===target?"exactly the "+label:F.fmt(Math.abs(target-me))+(me<target?" below":" above")+" the "+label)+" ("+F.fmt(target)+"). Rank "+rank+" of "+all.length+"."}
  /* plain lookup of one or more people */
@@ -213,7 +213,7 @@ F.limits=function(M,P){var w=P.w,N=F.nums(M);if(!N.length)return;
 var base=F.parse;F.parse=function(M,q){var P=base(M,q);F.limits(M,P);return P};
 var OPS=[["sum",/^(total|sum|spend|spending|spent|expense|expenses|cost|bill|payroll|altogether|together|combined|overall)$/],["avg",/^(average|avg|mean|typical)$/],["median",/^(median)$/],["max",/^(highest|maximum|max|biggest|largest|greatest)$/],["min",/^(lowest|minimum|min|smallest|least)$/]];
 var NAME={sum:"Total",avg:"Average",median:"Median",max:"Highest",min:"Lowest"};
-F.calc=function(op,a){if(!a.length)return null;if(op==="sum")return F.sum(a);if(op==="avg")return F.sum(a)/a.length;if(op==="max")return Math.max.apply(0,a);if(op==="min")return Math.min.apply(0,a);var s=a.slice().sort(function(x,y){return x-y}),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+F.calc=function(op,a){if(!a.length)return null;if(op==="sum")return F.sum(a);if(op==="avg")return F.sum(a)/a.length;if(op==="max")return SOmax(0,a);if(op==="min")return SOmin(0,a);var s=a.slice().sort(function(x,y){return x-y}),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 F.ops=OPS;
 B.add(40,function(M,P){var t=P.text;if(F.editing(P)||/ (chart|graph|plot|top|bottom|second|third|rank|who|which|names?) /.test(t))return;
  var ops=OPS.filter(function(o){return P.w.some(function(x,i){return!P.used[i]&&o[1].test(x)})}).map(function(o){return o[0]});
@@ -249,7 +249,7 @@ function relation(M,p,q){var d=pairs(M,p,q);if(d[0].length<3)return"I need at le
 function outliers(M){var out=[];F.nums(M).forEach(function(c){var a=F.vals(M.rows,c);if(a.length<5)return;var s=a.slice().sort(function(x,y){return x-y}),at=function(p){var i=(s.length-1)*p,l=Math.floor(i);return s[l]+(s[Math.ceil(i)]-s[l])*(i-l)},q1=at(.25),q3=at(.75),g=(q3-q1)*1.5;
  M.rows.forEach(function(r){var n=r.v[c.c].n;if(n!==null&&(n<q1-g||n>q3+g))out.push("• "+F.say(M,r)+": "+c.name+" "+F.fmt(n)+(n>q3?" is unusually high":" is unusually low"))})});return out}
 function insights(M){var out=[];var N=F.nums(M);
- N.slice(0,3).forEach(function(c){var a=F.vals(M.rows,c);if(!a.length)return;var hi=Math.max.apply(0,a),lo=Math.min.apply(0,a),who=function(v){return F.say(M,M.rows.filter(function(r){return r.v[c.c].n===v})[0])};
+ N.slice(0,3).forEach(function(c){var a=F.vals(M.rows,c);if(!a.length)return;var hi=SOmax(0,a),lo=SOmin(0,a),who=function(v){return F.say(M,M.rows.filter(function(r){return r.v[c.c].n===v})[0])};
   out.push("• "+c.name+" averages "+F.fmt(F.sum(a)/a.length)+", from "+F.fmt(lo)+" ("+who(lo)+") to "+F.fmt(hi)+" ("+who(hi)+").")});
  var groups=M.cols.filter(function(c){if(c.type!=="text"||c===M.label)return false;var n={};M.rows.forEach(function(r){n[r.v[c.c].t]=1});var k=Object.keys(n).length;return k>1&&k<=Math.max(2,M.rows.length*.7)});
  var main=F.col(M,/salary|sales|amount|revenue|total|price/)||N[0];
@@ -486,7 +486,7 @@ B.add(2,function(M,P,q){var t=P.text;if(F.editing(P))return;
  if(/ (about|details of|info on|summary of) /.test(t)&&others.length===1&&!named.length&&!others[0].neg){
   if(P.left(/^(about|info|summary|department|city|team|town)$/).length||P.cols.some(function(c){return c!==others[0].col}))return;
   var v=others[0],rs=rowsFor(M,v),out=[v.col.name+" "+v.v+": "+rs.length+" of "+M.rows.length+" rows.","• "+rs.slice(0,15).map(function(r){return F.say(M,r)}).join(", ")+(rs.length>15?" …":"")];
-  F.nums(M).slice(0,3).forEach(function(c){var n=F.vals(rs,c);if(n.length)out.push("• "+c.name+": average "+F.fmt(F.sum(n)/n.length)+", total "+F.fmt(F.sum(n))+", from "+F.fmt(Math.min.apply(0,n))+" to "+F.fmt(Math.max.apply(0,n)))});
+  F.nums(M).slice(0,3).forEach(function(c){var n=F.vals(rs,c);if(n.length)out.push("• "+c.name+": average "+F.fmt(F.sum(n)/n.length)+", total "+F.fmt(F.sum(n))+", from "+F.fmt(SOmin(0,n))+" to "+F.fmt(SOmax(0,n)))});
   return out.join("\n")}
 });
 })();
