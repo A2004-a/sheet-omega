@@ -163,3 +163,7 @@ docs/          Changelog, audit, pictures
 ```
 
 The pictures use made-up example data.
+
+## License
+
+[MIT](LICENSE). The bundled SheetJS library keeps its own licence (Apache 2.0).
