@@ -1,174 +1,74 @@
-import os, pathlib, shutil, subprocess, sys
+"""Builds dist/Sheet-Omega.apk.
+
+Needs JDK 17 or newer and an Android SDK (ANDROID_HOME) with build-tools and a platform.
+Android installs an update only when it is signed with the same key, so the key stays out of the repository:
+  ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD   sign with this key
+  (nothing)                                     write dist/Sheet-Omega-unsigned.apk, to be signed later
+  --test                                        a debuggable build with a throw-away key, only for testing
+"""
+import os, pathlib, shutil, subprocess, sys, zipfile
 import xml.etree.ElementTree as ET
-from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 AND = ROOT / "android"
 DIST = ROOT / "dist"
+BLD = AND / "build"
+TEST = "--test" in sys.argv
+WIN = sys.platform == "win32"
+
+home = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or sys.exit("Set ANDROID_HOME to your Android SDK.")
+newest = lambda d: max(d.iterdir(), key=lambda p: [int(x) for x in "".join(c if c.isdigit() else " " for c in p.name).split()] or [0])
+BT = newest(pathlib.Path(home) / "build-tools")
+PLATFORM = pathlib.Path(home) / "platforms" / "android-34" / "android.jar"
+assert PLATFORM.exists(), f"Missing {PLATFORM}: install platforms;android-34"
+tool = lambda name, ext=".exe": BT / (name + (ext if WIN else ""))
+AAPT2, ZIPALIGN, D8, APKSIGNER = tool("aapt2"), tool("zipalign"), tool("d8", ".bat"), tool("apksigner", ".bat")
+
+NS = "{http://schemas.android.com/apk/res/android}"
+version = ET.parse(AND / "AndroidManifest.xml").getroot().attrib[NS + "versionName"]
+assert version == (ROOT / "VERSION").read_text().strip(), "AndroidManifest.xml and VERSION differ"
+
+
+def run(*cmd):
+    print("RUN:", cmd[0], *cmd[1:3], "…", flush=True)
+    subprocess.check_call([str(c) for c in cmd])
+
+
 DIST.mkdir(exist_ok=True)
-
-SDK = pathlib.Path(r"C:\Users\amiyo garai\AppData\Local\Android\Sdk")
-BT = SDK / "build-tools" / "36.0.0"
-PLATFORM = SDK / "platforms" / "android-34" / "android.jar"
-JDK_BIN = pathlib.Path(r"C:\tools\jdk-21.0.13+9\bin")
-
-AAPT2 = BT / "aapt2.exe"
-D8 = BT / "d8.bat"
-ZIPALIGN = BT / "zipalign.exe"
-APKSIGNER = BT / "apksigner.bat"
-JAVAC = JDK_BIN / "javac.exe"
-KEYTOOL = JDK_BIN / "keytool.exe"
-
-for p in [AAPT2, D8, ZIPALIGN, APKSIGNER, PLATFORM, JAVAC, KEYTOOL]:
-    assert p.exists(), f"Missing tool/file: {p}"
-
-# 1. Generate mipmap launcher icons (square + round)
-res_dir = AND / "res"
-src_icon = ROOT / "assets" / "apple-touch-icon.png"
-base_img = Image.open(src_icon).convert("RGBA")
-for dpi, sz in [("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)]:
-    dd = res_dir / f"mipmap-{dpi}"
-    dd.mkdir(parents=True, exist_ok=True)
-    sq = base_img.resize((sz, sz), Image.LANCZOS)
-    sq.save(dd / "ic_launcher.png", "PNG")
-    mask = Image.new("L", (sz, sz), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, sz - 1, sz - 1), fill=255)
-    rnd = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
-    rnd.paste(sq, (0, 0), mask)
-    rnd.save(dd / "ic_launcher_round.png", "PNG")
-
-# 2. Read version metadata dynamically from AndroidManifest.xml
-manifest_path = AND / "AndroidManifest.xml"
-tree = ET.parse(manifest_path)
-m_root = tree.getroot()
-AND_NS = "{http://schemas.android.com/apk/res/android}"
-VER_CODE = m_root.attrib.get(AND_NS + "versionCode", "3")
-VER_NAME = m_root.attrib.get(AND_NS + "versionName", "0.0.1")
-
-# 3. Stage clean web assets into android/assets/www
-assets_root = AND / "assets"
-www = assets_root / "www"
-if assets_root.exists():
-    shutil.rmtree(assets_root)
-www.mkdir(parents=True)
-shutil.copy2(ROOT / "index.html", www / "index.html")
-for sub in ["assets", "css", "js"]:
-    shutil.copytree(ROOT / sub, www / sub)
-
-# 4. Clean & prepare build folders
-bld = AND / "build"
-if bld.exists():
-    shutil.rmtree(bld)
-gen = bld / "gen"
-obj = bld / "obj"
-dex = bld / "dex"
-res_zip = bld / "res.zip"
-for d in [gen, obj, dex]:
-    d.mkdir(parents=True, exist_ok=True)
-
-def run(cmd, env=None):
-    print("RUN:", " ".join(str(x) for x in cmd), flush=True)
-    e = os.environ.copy()
-    e["JAVA_HOME"] = str(JDK_BIN.parent)
-    e["PATH"] = str(JDK_BIN) + os.pathsep + e.get("PATH", "")
-    if env:
-        e.update(env)
-    r = subprocess.run([str(x) for x in cmd], env=e, capture_output=True, text=True)
-    if r.stdout: print(r.stdout.strip())
-    if r.stderr: print(r.stderr.strip(), file=sys.stderr)
-    if r.returncode != 0:
-        raise RuntimeError(f"Command failed ({r.returncode}): {cmd[0]}")
-
+shutil.rmtree(BLD, ignore_errors=True)
+for d in ("gen", "obj", "dex", "assets/www"):
+    (BLD / d).mkdir(parents=True)
 try:
-    # 5. Compile resources & link base APK with assets
-    run([AAPT2, "compile", "--dir", res_dir, "-o", res_zip])
+    www = BLD / "assets/www"
+    shutil.copy2(ROOT / "index.html", www)
+    for sub in ("assets", "css", "js"):
+        shutil.copytree(ROOT / sub, www / sub)
 
-    unsigned_apk = bld / "app-unsigned.apk"
-    run([
-        AAPT2, "link",
-        "-o", unsigned_apk,
-        "-I", PLATFORM,
-        "--manifest", manifest_path,
-        "-A", assets_root,
-        "--java", gen,
-        "--min-sdk-version", "24",
-        "--target-sdk-version", "34",
-        "--version-code", VER_CODE,
-        "--version-name", VER_NAME,
-        res_zip
-    ])
+    run(AAPT2, "compile", "--dir", AND / "res", "-o", BLD / "res.zip")
+    run(AAPT2, "link", "-o", BLD / "base.apk", "-I", PLATFORM, "--manifest", AND / "AndroidManifest.xml",
+        "-A", BLD / "assets", "--java", BLD / "gen", "--min-sdk-version", "24", "--target-sdk-version", "34",
+        *(["--debug-mode"] if TEST else []), BLD / "res.zip")
+    run("javac", "--release", "11", "-nowarn", "-classpath", PLATFORM, "-d", BLD / "obj",
+        *(AND / "src").rglob("*.java"), *(BLD / "gen").rglob("*.java"))
+    run(D8, "--release", "--min-api", "24", "--lib", PLATFORM, "--output", BLD / "dex", *(BLD / "obj").rglob("*.class"))
+    with zipfile.ZipFile(BLD / "base.apk", "a", zipfile.ZIP_DEFLATED) as z:
+        for dex in sorted((BLD / "dex").glob("*.dex")):
+            z.write(dex, dex.name)
+    run(ZIPALIGN, "-f", "-p", "4", BLD / "base.apk", BLD / "aligned.apk")
 
-    # 6. Compile Java sources
-    java_files = list((AND / "src").rglob("*.java")) + list(gen.rglob("*.java"))
-    run([
-        JAVAC,
-        "--release", "11",
-        "-classpath", PLATFORM,
-        "-d", obj,
-        *java_files
-    ])
-
-    # 7. Dex compiled classes with d8
-    class_files = list(obj.rglob("*.class"))
-    run([
-        D8,
-        "--release",
-        "--min-api", "24",
-        "--lib", PLATFORM,
-        "--output", dex,
-        *class_files
-    ])
-
-    # 8. Package classes.dex cleanly alongside resources (rewrite entries cleanly so zipalign sees clean headers)
-    import zipfile
-    packed_apk = bld / "app-packed.apk"
-    with zipfile.ZipFile(unsigned_apk, "r") as zin, zipfile.ZipFile(packed_apk, "w") as zout:
-        for item in zin.infolist():
-            data = zin.read(item.filename)
-            zi = zipfile.ZipInfo(item.filename)
-            zi.compress_type = item.compress_type
-            zout.writestr(zi, data)
-        for df in sorted(dex.glob("*.dex")):
-            zout.write(df, df.name, compress_type=zipfile.ZIP_DEFLATED)
-
-    # 9. Align APK
-    aligned_apk = bld / "app-aligned.apk"
-    run([ZIPALIGN, "-f", "-p", "4", packed_apk, aligned_apk])
-
-    # 10. Generate release keystore if not already present, then sign + verify
-    ks = AND / "sheet-omega-release.jks"
-    if not ks.exists():
-        run([
-            KEYTOOL, "-genkeypair", "-v",
-            "-keystore", ks,
-            "-alias", "sheetomega",
-            "-keyalg", "RSA",
-            "-keysize", "2048",
-            "-validity", "10000",
-            "-storepass", "SheetOmega2026!",
-            "-keypass", "SheetOmega2026!",
-            "-dname", "CN=Sheet Omega, OU=App, O=Sheet Omega, L=City, S=State, C=US"
-        ])
-
-    final_apk = DIST / "Sheet-Omega.apk"
-    run([
-        APKSIGNER, "sign",
-        "--ks", ks,
-        "--ks-key-alias", "sheetomega",
-        "--ks-pass", "pass:SheetOmega2026!",
-        "--key-pass", "pass:SheetOmega2026!",
-        "--v1-signing-enabled", "true",
-        "--v2-signing-enabled", "true",
-        "--v3-signing-enabled", "true",
-        "--out", final_apk,
-        aligned_apk
-    ])
-
-    run([ZIPALIGN, "-c", "-p", "4", final_apk])
-    run([APKSIGNER, "verify", "--verbose", final_apk])
-    run([AAPT2, "dump", "badging", final_apk])
-    print(f"\nBUILT APK: {final_apk} ({final_apk.stat().st_size / 1024 / 1024:.2f} MB)")
+    ks, pw = os.environ.get("ANDROID_KEYSTORE"), os.environ.get("ANDROID_KEYSTORE_PASSWORD", "")
+    out = DIST / "Sheet-Omega.apk"
+    if TEST:
+        out, ks, pw = DIST / "Sheet-Omega-test.apk", BLD / "test.jks", "testing"
+        run("keytool", "-genkeypair", "-keystore", ks, "-alias", "test", "-keyalg", "RSA", "-keysize", "2048",
+            "-validity", "30", "-storepass", pw, "-keypass", pw, "-dname", "CN=Test build")
+    if ks:
+        os.environ["KS_PASS"] = pw
+        run(APKSIGNER, "sign", "--ks", ks, "--ks-pass", "env:KS_PASS", "--out", out, BLD / "aligned.apk")
+        run(APKSIGNER, "verify", "--verbose", out)
+    else:
+        out = DIST / "Sheet-Omega-unsigned.apk"
+        shutil.copy2(BLD / "aligned.apk", out)
+    print(f"Built {out} ({out.stat().st_size / 1e6:.2f} MB)")
 finally:
-    for tmp in (assets_root, bld):
-        if tmp.exists():
-            shutil.rmtree(tmp, ignore_errors=True)
+    shutil.rmtree(BLD, ignore_errors=True)

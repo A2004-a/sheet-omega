@@ -24,7 +24,7 @@ const SELF = fs.realpathSync(fileURLToPath(import.meta.url)), HERE = path.dirnam
 const PORT = +(process.env.OMEGA_PORT || 8765), HOST = "127.0.0.1", BASE = `http://${HOST}:${PORT}`;
 const HOME = process.env.OMEGA_HOME || path.join(os.homedir(), ".sheet-omega"), TOKEN_FILE = path.join(HOME, "mcp-token");
 const WEB = [path.join(HERE, "../web"), path.join(HERE, "../..")].find((d) => fs.existsSync(path.join(d, "index.html")));
-const VERSION = (() => { try { return fs.readFileSync(path.join(HERE, "../../VERSION"), "utf8").trim() } catch { return process.env.OMEGA_VERSION || "0.8.0" } })();
+const VERSION = (() => { try { return fs.readFileSync(path.join(HERE, "../../VERSION"), "utf8").trim() } catch { return process.env.OMEGA_VERSION || "1.0.0" } })();
 const MB = 1048576, log = (...a) => process.stderr.write("[sheet-omega] " + a.join(" ") + "\n"), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function token() {

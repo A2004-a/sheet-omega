@@ -3,7 +3,9 @@
 
 !define APP_NAME "Sheet Omega"
 !define APP_EXE "Sheet Omega.exe"
-!define APP_VERSION "0.0.1"
+!ifndef APP_VERSION
+  !define APP_VERSION "1.0.0"
+!endif
 !define APP_PUBLISHER "Sheet Omega"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SheetOmega"
 !ifndef APP_OUT
@@ -34,7 +36,7 @@ Unicode True
 
 !insertmacro MUI_LANGUAGE "English"
 
-VIProductVersion "0.0.1.0"
+VIProductVersion "${APP_VERSION}.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${APP_NAME} Installer"

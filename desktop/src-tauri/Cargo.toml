@@ -1,6 +1,6 @@
 [package]
 name = "sheet-omega"
-version = "0.0.1"
+version = "1.0.0"
 description = "Sheet Omega - High-Performance Spreadsheet & Data Workspace"
 authors = ["Sheet Omega"]
 edition = "2021"

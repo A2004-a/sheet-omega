@@ -1,0 +1,169 @@
+name: Build and release
+
+# 1. Push the branch "release-build": every app is built and tested, and the files go to the branch "build-output".
+# 2. Look at them, and sign the Android file with the key that is kept outside GitHub (Sheet-Omega.apk).
+# 3. Push the tag v<VERSION>: exactly those files are published. Nothing is built again.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [release-build]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash desktop/build_dmg.sh
+      - name: Start the app from the disk image
+        run: |
+          hdiutil attach -nobrowse -quiet dist/Sheet-Omega.dmg
+          cp -R "/Volumes/Sheet Omega/Sheet Omega.app" /tmp/
+          codesign --verify --deep --strict "/tmp/Sheet Omega.app"
+          lipo -archs "/tmp/Sheet Omega.app/Contents/MacOS/Sheet Omega"
+          open "/tmp/Sheet Omega.app"; sleep 8; pgrep -x "Sheet Omega"
+      - uses: actions/upload-artifact@v4
+        with: { name: mac, path: dist/, if-no-files-found: error }
+
+  windows:
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Get NSIS if it is missing
+        shell: pwsh
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+      - run: python desktop/build_app.py
+      - name: Install it, test it, remove it
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force test-out | Out-Null
+          Start-Process dist\Sheet-Omega-Setup.exe /S -Wait
+          $dir = "$env:LOCALAPPDATA\Sheet Omega"
+          node desktop/test/run.mjs cdp "$dir\Sheet Omega.exe" test-out/windows.png
+          if ($LASTEXITCODE) { exit 1 }
+          Start-Sleep 2
+          Start-Process "$dir\Uninstall.exe" "/S _?=$dir" -Wait
+          if (Test-Path "$dir\Sheet Omega.exe") { throw "Uninstall left the app behind" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows-test, path: test-out/ }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist/, if-no-files-found: error }
+
+  linux:
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf rpm xdg-utils libfuse2 xvfb webkit2gtk-driver
+      - run: python3 desktop/build_app.py
+      - name: Install the .deb and test it
+        run: |
+          mkdir -p test-out
+          sudo apt-get install -y ./dist/Sheet-Omega.deb
+          xvfb-run -a -s "-screen 0 1360x860x24" node desktop/test/run.mjs webdriver "$(command -v sheet-omega)" test-out/linux.png
+          chmod +x dist/Sheet-Omega.AppImage
+          code=0; timeout 15 xvfb-run -a dist/Sheet-Omega.AppImage || code=$?
+          [ "$code" = 124 ] || { echo "The AppImage stopped by itself ($code)"; exit 1; }
+          rpm -qip dist/Sheet-Omega.rpm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: linux-test, path: test-out/ }
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: dist/, if-no-files-found: error }
+
+  android:
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64" > /dev/null
+          python3 android/build_apk.py
+          python3 android/build_apk.py --test
+      - name: Test it on a virtual phone
+        run: |
+          mkdir -p test-out
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n phone -k "system-images;android-34;google_apis;x86_64" -d pixel_6
+          (emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &)
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          adb install dist/Sheet-Omega-test.apk
+          adb shell am start -W -n com.sheetomega.app/.MainActivity
+          sleep 10
+          adb forward tcp:9223 "localabstract:webview_devtools_remote_$(adb shell pidof com.sheetomega.app | tr -d '\r')"
+          node desktop/test/run.mjs port 9223 test-out/android-page.png
+          sleep 3
+          adb exec-out screencap -p > test-out/android.png
+          adb shell ls -l "/sdcard/Download/Sheet\ Omega/" | tee test-out/android-export.txt
+          grep -q xlsx test-out/android-export.txt
+      - run: rm dist/Sheet-Omega-test.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-test, path: test-out/ }
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: dist/, if-no-files-found: error }
+
+  collect:
+    needs: [mac, windows, linux, android]
+    if: ${{ always() && !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: got }
+      - name: Put the files on the branch build-output
+        run: |
+          (cd "$GITHUB_WORKSPACE" && mkdir -p web/Sheet-Omega && cp -R index.html assets css js web/Sheet-Omega/ && cd web && zip -qr ../Sheet-Omega-Web.zip Sheet-Omega)
+          mkdir -p out/tests
+          for d in mac windows linux android; do [ -d "got/$d" ] && cp got/$d/* out/ || echo "no files: $d"; [ -d "got/$d-test" ] && cp got/$d-test/* out/tests/ || true; done
+          mv Sheet-Omega-Web.zip out/; cp VERSION out/; echo "$GITHUB_SHA" > out/COMMIT
+          cd out && find . -maxdepth 1 -size +99M -print -delete
+          git init -q -b build-output && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Built from $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" build-output
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: build-output, path: out }
+      - name: Check the files, then publish them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          [ "$v" = "$(cat VERSION)" ] && [ "$v" = "$(cat out/VERSION)" ]
+          cd out
+          sha256sum -c SHA256SUMS.txt
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          "$signer" verify --verbose --print-certs Sheet-Omega.apk
+          awk -v v="## $v" '$0==v{f=1;next} /^## /{f=0} f' ../docs/CHANGELOG.md > ../notes.md
+          cat RELEASE-NOTES.md ../notes.md > ../all.md
+          files=$(awk '{print $2}' SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" $files SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --title "Sheet Omega $v" --notes-file ../all.md --latest --verify-tag
