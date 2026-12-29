@@ -210,6 +210,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             let v = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 1100))
             v.navigationDelegate = self
             printView = v
+            printPaper = paperSize(in: html)
             v.loadHTMLString(html, baseURL: nil)
             return
         }
@@ -223,12 +224,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         default: break
         }
     }
+    /// The paper chosen in Page Layout, from "@page{size:210mm 297mm", in points.
+    private var printPaper: NSSize?
+    private func paperSize(in html: String) -> NSSize? {
+        guard let r = html.range(of: #"@page\{size:[\d.]+mm [\d.]+mm"#, options: .regularExpression) else { return nil }
+        let n = html[r].dropFirst("@page{size:".count).components(separatedBy: "mm").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+        guard n.count == 2, n[0] > 0, n[1] > 0 else { return nil }
+        return NSSize(width: n[0] * 72 / 25.4, height: n[1] * 72 / 25.4)
+    }
     private func runPrint(_ v: WKWebView) {
         #if SELFTEST
         testLog.append("print:\(v === webView ? "page" : "document")")
         #else
         let info = NSPrintInfo.shared.copy() as! NSPrintInfo
         info.horizontalPagination = .fit
+        if v !== webView, let p = printPaper {   // the pages already carry their own margins
+            info.orientation = p.width > p.height ? .landscape : .portrait
+            info.paperSize = p
+            info.topMargin = 0; info.bottomMargin = 0; info.leftMargin = 0; info.rightMargin = 0
+        }
         let op = v.printOperation(with: info)
         op.view?.frame = v.bounds
         op.showsPrintPanel = true

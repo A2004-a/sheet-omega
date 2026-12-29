@@ -83,6 +83,7 @@
     if (m = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/.exec(t)) return { x: +m[1], y: +m[2] };
     if (CELL.test(t)) { var inD = topDialog() ? named(t, true) : []; if (!inD.length && topDialog()) inD = named(t).filter(function (n) { return n.closest(CTL) }); if (inD.length === 1) return { n: inD[0] }; if (!inD.length) return { cell: t.toUpperCase().replace(/\$/g, "") } }
     if (m = /^([A-Za-z]{1,3}\d+):([A-Za-z]{1,3}\d+)$/.exec(t)) { var bq = box(t); return { cell: E.cellId(bq.c1, bq.r1), end: E.cellId(bq.c2, bq.r2) } }
+    var mi = [].filter.call(document.querySelectorAll('[role="menu"] [role^="menuitem"]'), function (b) { return visible(b) && String((b.firstElementChild || b).textContent).trim().toLowerCase() === String(t).toLowerCase() })[0]; if (mi) return { n: mi }; /* an open menu comes before a row or column of the same name */
     if (m = /^(column|row) ([A-Za-z]{1,3}|\d+)$/i.exec(t)) { var isC = /^c/i.test(m[1]); if (isC === /^[A-Za-z]+$/.test(m[2])) { grid(); var hi = isC ? E.colIndex(m[2].toUpperCase()) : m[2] - 1; S.ensureGridFor(isC ? hi : 0, isC ? 0 : hi); return { n: S.tableEl.querySelector(isC ? 'th.colhead[data-col="' + hi + '"]' : 'th.rowhead[data-row="' + hi + '"]') || fail("There is no " + t + "."), head: true } } }
     if (/^fill handle$/i.test(t)) { var fh = document.getElementById("fillHandle"); if (!fh || !visible(fh)) fail("Select a cell first. The fill handle is at its corner."); return { n: fh } }
     if (/^#[\w-]+$/.test(t) && document.querySelector(t)) return { n: document.querySelector(t) };

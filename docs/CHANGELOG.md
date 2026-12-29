@@ -4,6 +4,27 @@ What changed in each version of Sheet Omega, newest first.
 
 ## Not released yet
 
+**Page Layout**
+- One page builder now draws the preview, the printout, the web page and the PDF, so all four match. The PDF is made inside the app, with selectable text, charts, shapes and any script.
+- New: repeat columns as well as rows, any scale from 10 to 400 percent, Save PDF, Use on all sheets, and a header and footer window with ready-made choices, a live sample, watermark, black and white, and draft.
+- Ctrl/Cmd+P opens the preview. Page breaks no longer cut through charts and pictures. Excel files keep the page setup both ways.
+
+**Formulas**
+- Insert Function lists all 556 functions with their arguments and a description, searchable by what they do.
+- A form for each function: click or drag on any sheet to fill a box, and see the value of every box and the result as you go.
+- Help while typing a formula: matching functions and names, and the argument you are on.
+- Trace Precedents and Trace Dependents draw real arrows, level by level, with other sheets named and errors in red.
+- Evaluate Formula shows every step in the right order, including the test inside IF, and can look inside a cell.
+- Check for errors explains each problem and can fix numbers kept as text and formulas that differ from their neighbours.
+- New on the tab: Lookup & Array, More, Name Manager, Use a name, Names from top row, Calculate now.
+- Average, Count, Max and Min now choose cells the same way as Sum, in one undo step.
+
+**Fixed**
+- Saving: when a large save finished after a newer small one, the newer edits could be lost. The newest copy is now always kept, and edits made just before closing are saved.
+- The buttons in the Watch Window and some finance and script windows did nothing when clicked.
+- Download chart as PNG failed.
+- The built-in self-test runs on a blank sheet and leaves your workbook as it was.
+
 - **The AI cursor moves like a hand.** It glides to its target, arrives before it clicks, follows the cell while typing and shows each press. Before, clicks fired while the drawn pointer was still on its way.
 - **Filters and slicers on long sheets** show every matching row. Before, rows further down stayed missing. Clearing the filters also clears slicers, and pivots count the right rows again.
 - **Each sheet opens where you left it**, instead of at the place the last sheet was scrolled to.

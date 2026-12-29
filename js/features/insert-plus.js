@@ -38,6 +38,12 @@
     var nm = o.kind === "image" ? "Picture" : o.kind === "text" ? "Text box" : (SHAPES.filter(function (x) { return x[0] === o.shape })[0] || ["", "Shape"])[1];
     n.setAttribute("aria-label", nm + (o.text ? ": " + o.text.slice(0, 60) : o.alt ? ": " + o.alt : "") + ". Arrows move, Shift plus arrows resize, Enter edits, Delete removes.");
   }
+  /* the same drawing for paper: the outline as SVG, the words apart so that a PDF keeps them as text */
+  S.objectView = function (o) {
+    if (o.kind === "image") return PIC.test(o.src || "") ? { src: o.src, html: '<img alt="" style="width:100%;height:100%" src="' + o.src + '">' } : null;
+    var n = el("div"); n._body = el("div"); paint(n, o); var g = n._body.querySelector("svg"), t = n._body.querySelector(".ob-text"), al = /^(left|right)$/.test(o.align) ? o.align : "center"; if (!g) return null;
+    return { svg: g, text: o.text || "", z: { size: num(o.size, 14, 8, 96), bold: !!o.bold, al: al, va: "middle", wrap: true, pl: 8, pr: 8, ink: hex(o.color, "#ffffff"), deco: "" }, html: g.outerHTML + (o.text ? '<div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 8px;justify-content:' + (al === "left" ? "flex-start" : al === "right" ? "flex-end" : "center") + ';white-space:pre-wrap;overflow-wrap:anywhere;' + t.style.cssText + '"><span>' + esc(o.text) + "</span></div>" : "") };
+  };
   function change(id, fn) { var o = get(id); if (!o || locked()) return; S.pushUndo(); fn(o); sync(); S.scheduleSave() }
   function removeObj(id) { var s = sheet(); if (!get(id) || locked()) return false; S.pushUndo(); s.objects = s.objects.filter(function (o) { return o.id !== id }); if (!s.objects.length) delete s.objects; sel = null; S.renderAll(); S.scheduleSave(); return true }
   function copyObj(id) { var o = get(id); if (!o) return; var c = JSON.parse(JSON.stringify(o)); delete c.id; c.x += 24; c.y += 24; add(c) }

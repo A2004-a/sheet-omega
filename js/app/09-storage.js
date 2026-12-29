@@ -65,8 +65,9 @@ window.__AmiyoCtx = window.__AmiyoCtx || {};
     try {
       var rec;
       for (var n = 0; n < 5 && !rec; n++) rec = await pack(rush || n === 4);
-      if (rec.cells < 3e4) S._bigHint = false;
       await put(rec);
+      if (rec.cells < 3e4) S._bigHint = false;
+      if (S._smallVer >= rec.ver) return done(null, S._smallVer);   /* a newer small save finished first: keep that one */
       try {
         localStorage.setItem(MARK, String(rec.ts));
         S.dropSmallSave();
@@ -91,7 +92,7 @@ window.__AmiyoCtx = window.__AmiyoCtx || {};
   };
   S.dropBigSave = function () {
     try { if (!localStorage.getItem(MARK)) return; localStorage.removeItem(MARK) } catch (e) { return }
-    open().then(function (db) { var t = db.transaction(STORE, "readwrite"); t.objectStore(STORE).delete("current"); t.oncomplete = function () { db.close() } }).catch(function () { });
+    open().then(function (db) { if (running || localStorage.getItem(MARK)) return db.close(); var t = db.transaction(STORE, "readwrite"); t.objectStore(STORE).delete("current"); t.oncomplete = function () { db.close() } }).catch(function () { });
   };
   S.bigLoad = async function () {
     var mark = null;
@@ -107,6 +108,7 @@ window.__AmiyoCtx = window.__AmiyoCtx || {};
         for (var i = 0; i < parts.length; i++) { Object.assign(cells, JSON.parse(parts[i])); if (i % 8 === 7) await pause() }
         wb.sheets[name] = sh;
       }
+      if (!wb.sheets[wb.active]) wb.active = wb.order.filter(function (n) { return wb.sheets[n] })[0];
       S._bigHint = true;
       S.workbook = wb;
       S.activateSheet(wb.active); S.buildTable(); S.bindCellEvents(); S.renderTabs(); S.select("A1"); S.renderAll(); S.runHooks(S._restoreHooks);
@@ -122,5 +124,9 @@ window.__AmiyoCtx = window.__AmiyoCtx || {};
   window.addEventListener("beforeunload", function (e) {
     if (running && !window.__soNative) { e.preventDefault(); e.returnValue = "" }
   });
+  /* closing or hiding the page must not lose the edits still waiting for the save timer */
+  function last() { if (S._dirty && !S._restoring) S.saveNowAny() }
+  window.addEventListener("pagehide", last);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") last() });
   window.AmiyoApp.flushSave = S.flushSave;
 })(window.__AmiyoCtx);
