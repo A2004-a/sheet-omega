@@ -134,15 +134,15 @@
     var c = S.viewContainers.kanban; if (!c) return; var M = V.model(), g = V.cfg("kanban"); if (kq.sheet !== S.workbook.active) kq = { q: "", sheet: S.workbook.active, more: {}, sel: {}, who: "" }; kq.sel = kq.sel || {};
     var by = function (h) { return M.fields.filter(function (f) { return f.h === h })[0] };
     if (!M.fields.length) return V.empty(c, "This sheet is empty", "Add a table with a column such as Status. Each value becomes a list on the board.", [V.btn("Go to the sheet", "primary", function () { S.switchView("grid") })]);
-    var can = M.fields.filter(function (f) { return f.type === "choice" || f.type === "check" }), gf = by(g.by); if (gf && can.indexOf(gf) < 0) gf = null;
-    gf = gf || can.filter(function (f) { return /status|stage|state|phase|progress/i.test(f.h) })[0] || can.filter(function (f) { return f.type === "choice" })[0] || can[0];
+    var can = M.fields.filter(function (f) { return f.type === "choice" || f.type === "check" || f.groups }), gf = by(g.by); if (gf && can.indexOf(gf) < 0) gf = null;
+    gf = gf || can.filter(function (f) { return /status|stage|state|phase|progress/i.test(f.h) })[0] || can.filter(function (f) { return f.type === "choice" })[0] || can.filter(function (f) { return f.groups && f.groups.length > 2 })[0] || can[0];
     if (!gf) return V.empty(c, "No column to make lists from", "A board needs a column with a few repeating values, such as Status. I can add one with To do, In progress and Done.", [V.btn("Add a Status column", "primary", function () {
       var col = M.fields[M.fields.length - 1].col + 1; if (col >= S.numCols) S.growSheet(0, 1, true); var head = M.m.sheetRows[0];
       if (S.prCellLocked(E.cellId(col, head))) return S.prToast(); S.pushUndo(); var h0 = S.getCell(E.cellId(col - 1, head)), h = S.getCell(E.cellId(col, head)); h.raw = "Status"; h.fmt = JSON.parse(JSON.stringify(h0.fmt || {}));
       M.rows.forEach(function (r) { var x = S.getCell(E.cellId(col, r.r)); x.raw = "To do"; x.dv = { type: "list", list: ["To do", "In progress", "Done"] } }); V.done(); S.kanbanView();
     })]);
     if (g.head !== gf.h) { g.head = gf.h; g.extra = []; g.limit = {}; g.shut = {}; g.order = null }
-    var isCk = gf.type === "check", names = isCk ? ["FALSE", "TRUE"] : gf.choices.slice(); (g.extra || []).forEach(function (n) { if (names.indexOf(n) < 0) names.push(n) });
+    var isCk = gf.type === "check", names = isCk ? ["FALSE", "TRUE"] : (gf.choices || gf.groups).slice(); (g.extra || []).forEach(function (n) { if (names.indexOf(n) < 0) names.push(n) });
     if (g.order) names.sort(function (a, b) { var x = g.order.indexOf(a), y = g.order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) });
     var label = function (n) { return n === "" ? "No " + gf.h.toLowerCase() : isCk ? (n === "TRUE" ? gf.h : "Not " + gf.h.toLowerCase()) : n };
     var others = M.fields.filter(function (f) { return f !== gf && f !== M.title && !f.serial }), person = others.filter(function (f) { return f.person })[0], due = others.filter(function (f) { return f.type === "date" && /due|deadline|end|finish/i.test(f.h) })[0] || others.filter(function (f) { return f.type === "date" })[0];

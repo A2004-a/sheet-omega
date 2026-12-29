@@ -1,7 +1,7 @@
 /* Dashboard overview: key figures, charts, filters by click, and the user's own cards. */
 (function (S) {
   "use strict";
-  var V = S.V, el = V.el, esc = V.esc, Z = S.vzk, AVG = /%|percent|\brate\b|ratio|average|\bavg\b|rating|score|marks?\b|\bage\b|unit price|grade|gpa|temperature/i, MAIN = /amount|cost|total|sales|revenue|price|value|salary|budget|expense|income|score|marks/i;
+  var V = S.V, el = V.el, esc = V.esc, Z = S.vzk, AVG = /%|percent|\brate\b|ratio|average|\bavg\b|rating|score|marks?\b|\bage\b|unit price|grade|gpa|temperature|\bmag(nitude)?\b|\bdepth\b|altitude|elevation|humidity|pressure|\bspeed\b|density|\bbmi\b|\bheight\b/i, PLACE = /^\W*(lat|latitude|lng|lon|long|longitude)\b/i, MAIN = /amount|cost|total|sales|revenue|price|value|salary|budget|expense|income|score|marks/i;
   var AGG = [["sum", "Total"], ["avg", "Average"], ["count", "Number of records"], ["min", "Lowest"], ["max", "Highest"]], TYPES = [["column", "Column"], ["bar", "Bar"], ["stacked", "Stacked column"], ["line", "Line"], ["area", "Area"], ["pie", "Pie"], ["doughnut", "Doughnut"], ["lollipop", "Lollipop"], ["heatmap", "Heat map"], ["treemap", "Treemap"], ["pareto", "Pareto"], ["radar", "Radar"], ["multiples", "Small charts"], ["gauge", "Gauge"]];
   var ro = null, last = null;
   var nm = function (a) { return AGG.filter(function (x) { return x[0] === a })[0][1] };
@@ -13,7 +13,7 @@
     var host = el("div", { class: "dh" }); pane.appendChild(host); pane.appendChild(old); last = { host: host }; board(host); report(panes.reports, M); profile(panes.all, M);
   };
   function facts(M) {
-    var fs = M.fields, nums = fs.filter(function (f) { return f.type === "num" && !f.serial }), unit = nums.some(function (f) { return /\b(qty|quantity|units?|pieces|pcs|hours)\b/i.test(f.h) }) && nums.some(function (f) { return S.mainNum(f.h) }), main = nums.filter(function (f) { f.unit = unit && /\bprice\b/i.test(f.h) && !/total/i.test(f.h); return S.mainNum(f.h) })[0] || nums.filter(function (f) { return MAIN.test(f.h) && !AVG.test(f.h) && !f.unit })[0] || nums.filter(function (f) { return MAIN.test(f.h) })[0] || nums[0], ch = fs.filter(function (f) { return f.type === "choice" && !f.person && f.choices.length > 1 && f.choices.length <= 12 });
+    var fs = M.fields, nums = fs.filter(function (f) { return f.type === "num" && !f.serial && !PLACE.test(f.h) }), unit = nums.some(function (f) { return /\b(qty|quantity|units?|pieces|pcs|hours)\b/i.test(f.h) }) && nums.some(function (f) { return S.mainNum(f.h) }), main = nums.filter(function (f) { f.unit = unit && /\bprice\b/i.test(f.h) && !/total/i.test(f.h); return S.mainNum(f.h) })[0] || nums.filter(function (f) { return MAIN.test(f.h) && !AVG.test(f.h) && !f.unit })[0] || nums.filter(function (f) { return MAIN.test(f.h) })[0] || nums[0], ch = fs.filter(function (f) { return (f.type === "choice" || f.groups) && !f.person && f.choices.length > 1 && f.choices.length <= 12 });
     var status = ch.filter(function (f) { return /status|stage|state|phase|progress|result/i.test(f.h) })[0], dates = fs.filter(function (f) { return f.type === "date" }), due = dates.filter(function (f) { return /due|deadline|end|finish/i.test(f.h) })[0];
     return { nums: nums, main: main, ch: ch, status: status, date: dates.filter(function (f) { return f !== due })[0] || due, due: due, person: fs.filter(function (f) { return f.person })[0] };
   }
@@ -68,7 +68,7 @@
     list.forEach(function (o, n) {
       if (o.k === "chart" || o.k === "list" || o.k === "note") return big(o, n); var t, v, sub, f, spark = null;
       if (o.k === "rows") { t = "Records"; v = num(null, shown.length); sub = shown.length === M.rows.length ? "in " + S.workbook.active : "of " + M.rows.length + " records" }
-      else if (o.k === "done") { if (!x.status) return; var dn = shown.filter(isDone).length; t = "Done"; v = Math.round(dn / shown.length * 100) + "%"; sub = dn + " of " + shown.length + " records"; spark = '<div class="vk-prog"><i style="width:' + dn / shown.length * 100 + '%"></i></div>' }
+      else if (o.k === "done") { if (!x.status || !M.rows.some(isDone) && !(x.status.choices || []).some(function (z) { return V.isDone(z) })) return; var dn = shown.filter(isDone).length; t = "Done"; v = Math.round(dn / shown.length * 100) + "%"; sub = dn + " of " + shown.length + " records"; spark = '<div class="vk-prog"><i style="width:' + dn / shown.length * 100 + '%"></i></div>' }
       else if (o.k === "late") { if (!x.due) return; var lt = shown.filter(late).length; t = "Overdue"; v = lt; sub = lt ? x.due.h + " date has passed" : "Nothing is late" }
       else {
         f = by(o.col); if (!f) return; t = o.title || nm(o.agg) + " " + f.h; v = num(f, calc(f, o.agg, shown)); sub = o.agg === "sum" ? "average " + num(f, calc(f, "avg", shown)) : "from " + num(f, calc(f, "min", shown)) + " to " + num(f, calc(f, "max", shown));

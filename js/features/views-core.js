@@ -85,13 +85,16 @@ window.__AmiyoCtx = window.__AmiyoCtx || {};
       var widget = tpl && tpl.widget && tpl.widget.type === "checkbox";
       if (f.dv && (f.dv.type === "list" || f.dv.list)) { f.type = "choice"; f.strict = f.dv.mode !== "warn"; f.choices = S.dvListOf(f.dv, E.cellId(col, lastR >= 0 ? lastR : next)).map(String) }
       else if (widget || str(/^(true|false)$/i)) f.type = "check";
+      else if (/(^|[^a-z])(date|dob|birthday|deadline)([^a-z]|$)/i.test(h) && all(function (v) { return typeof v === "number" && v > 20000 && v < 80000 })) f.type = "date"; /* date numbers without a date style */
       else if (all(function (v) { return typeof v === "number" })) f.type = "num";
       else if (vals.filter(function (v) { return typeof v === "string" && S.calParseDate(v) }).length > vals.length * .6 || (!vals.length && (f.dv && f.dv.type === "date" || /(^|\b)(date|due|deadline|dob|birthday)(\b|$)/i.test(h)))) f.type = "date";
       else if (str(/^https?:\/\/\S+$/i)) f.type = "url";
       else if (str(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) f.type = "email";
       else if (longest > 80 || vals.some(function (v) { return /\n/.test(v) })) f.type = "long";
       else if (!f.formula && vals.length && seen.length <= 14 && longest <= 28 && (seen.length <= cnt * .6 || /status|stage|state|phase|priority|type|categor|department|owner|assign/i.test(h)) && vals.some(function (v) { return typeof v === "string" })) { f.type = "choice"; f.choices = orderChoices(seen.slice()) }
-      else if (!vals.length && tpl && /^(number|currency|percent|accounting|scientific)/.test(tpl.numfmt || "")) f.type = "num";
+      /* a formula may give a few repeating words too: good for grouping, though not for editing */
+      if (f.formula && f.type === "text" && vals.length && seen.length > 1 && seen.length <= 14 && longest <= 28 && seen.length <= cnt * .6 && vals.every(function (v) { return typeof v === "string" })) f.groups = f.choices = orderChoices(seen.slice());
+      if (f.type !== "text" || f.groups) { } else if (!vals.length && tpl && /^(number|currency|percent|accounting|scientific)/.test(tpl.numfmt || "")) f.type = "num";
       f.person = /owner|assign|person|responsible|member|employee|agent|doctor|teacher|staff|handled|rep\b/i.test(h) && f.type !== "num" && f.type !== "date" && longest <= 28;
       f.serial = /^(id|no\.?|sl\.? ?no\.?|s\.? ?no\.?|serial( no\.?)?|#)$/i.test(h.trim()) && all(function (v) { return /^\d+$/.test(String(v)) });
       f.filled = cnt;

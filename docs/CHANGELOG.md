@@ -4,6 +4,13 @@ What changed in each version of Sheet Omega, newest first.
 
 ## Not released yet
 
+- **The AI cursor moves like a hand.** It glides to its target, arrives before it clicks, follows the cell while typing and shows each press. Before, clicks fired while the drawn pointer was still on its way.
+- **Filters and slicers on long sheets** show every matching row. Before, rows further down stayed missing. Clearing the filters also clears slicers, and pivots count the right rows again.
+- **Each sheet opens where you left it**, instead of at the place the last sheet was scrolled to.
+- **The Shape button works straight away.** Before, it failed until another tool in More tools had been opened. New shapes and text boxes stay off data, charts and slicers.
+- **Averages instead of totals** for magnitudes, depths, temperatures and similar numbers in the dashboard and charts. Latitude, longitude and dates are no longer added up.
+- **Kanban can group by a formula column** that has only a few different values.
+- **AI control takes Excel number patterns** such as `0.0%` and `d mmm yyyy`, reads the window that is open in front, and closes a studio before it opens the next view.
 - **Pictures, shapes and text boxes** on the sheet (Insert). Paste or drop a picture, pick from 13 shapes, write in them, move, resize, copy and recolour. They are saved in Excel files and read back from them.
 - **The slicer now works on plain data.** Before, it lit up a button but hid nothing. A small window asks which columns to use, each value shows its row count, long lists have a search, and the slicer keeps up when rows are added or moved.
 - **All notes**: one list with search, jump and delete for every note in the workbook.
