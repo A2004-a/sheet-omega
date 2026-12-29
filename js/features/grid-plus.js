@@ -11,12 +11,20 @@
   var colW = function (c) { return +S.colWidths[c] || 75 };
 
   /* ---------- 1. Text that runs over, and numbers that do not fit ---------- */
-  var ctx = document.createElement("canvas").getContext("2d"), dirty = new Set(), raf = 0, fam = "";
+  var ctx = document.createElement("canvas").getContext("2d"), dirty = new Set(), raf = 0, fam = "", size = "";
+  /* digits are all drawn equally wide, which a canvas cannot measure, so ask the page once */
+  var digits = {};
+  function digitW(bold, font, px) {
+    var k = (bold ? "b" : "n") + px + font; if (digits[k]) return digits[k];
+    var e = document.createElement("span"); e.style.cssText = "position:absolute;visibility:hidden;white-space:pre;font-variant-numeric:tabular-nums;font-size:" + px + "px;font-weight:" + (bold ? 700 : 400); e.style.fontFamily = font; e.textContent = "0".repeat(50);
+    document.body.appendChild(e); var w = e.getBoundingClientRect().width / 50; e.remove(); return digits[k] = w || px * .63;
+  }
   function textW(inner, s) {
     var st = inner.style, bold = +st.fontWeight >= 600 || st.fontWeight === "bold";
-    if (!fam) fam = getComputedStyle(inner).fontFamily || "sans-serif";
-    ctx.font = (st.fontStyle === "italic" ? "italic " : "") + (bold ? "700 " : "400 ") + (st.fontSize || "12.5px") + " " + (st.fontFamily || fam);
-    return ctx.measureText(s).width;
+    if (!fam) { fam = getComputedStyle(inner).fontFamily || "sans-serif"; size = getComputedStyle(inner.parentNode).fontSize || "13px" }
+    ctx.font = (st.fontStyle === "italic" ? "italic " : "") + (bold ? "700 " : "400 ") + (st.fontSize || size) + " " + (st.fontFamily || fam);
+    s = String(s); var rest = s.replace(/\d/g, ""), px = parseFloat(st.fontSize || size) * (/pt$/.test(st.fontSize) ? 4 / 3 : 1);
+    return Math.max(ctx.measureText(s).width, ctx.measureText(rest).width + (s.length - rest.length) * digitW(bold, st.fontFamily || fam, px));
   }
   function clear(td) {
     if (!td._ov) return;
@@ -25,6 +33,14 @@
     var i = td.firstChild; if (i && i.style) { i.style.width = ""; i.style.position = ""; i.style.zIndex = ""; i.style.textOverflow = "" }
   }
   function bare(td) { var i = td.firstChild; return !!i && !i.textContent && !i.firstElementChild && td.childElementCount === 1 && !td.classList.contains("editing") }
+  var wide = {}, any = 0, frozen = "";
+  /* true while nobody has sized the column: it has the normal width, or the width we gave it */
+  function free(c) { var w = +S.colWidths[c] || 75, sh = S.workbook.sheets[S.workbook.active]; return w === 75 || !!(sh && sh.autoW && sh.autoW[c] === w) }
+  function gave(c, w) { var sh = S.workbook.sheets[S.workbook.active]; if (sh) (sh.autoW || (sh.autoW = {}))[c] = w }
+  function grow() {
+    any = 0; var cols = T.querySelectorAll("colgroup col"), d = 0; for (var c in wide) { var col = cols[+c + 1], w0 = colW(c); if (!col || wide[c] <= w0) continue; S.colWidths[c] = wide[c]; gave(c, wide[c]); col.style.width = wide[c] + "px"; d += wide[c] - w0 } wide = {};
+    if (d) { T.style.width = (parseFloat(T.style.width) || T.offsetWidth) + d + "px"; S.refreshFit(); S.updateSelectionVisuals(); S.scheduleSave(); if (S.renderCharts) try { S.renderCharts() } catch (e) {} }
+  }
   function fit(td) {
     clear(td);
     if (td.classList.contains("num-narrow")) td.classList.remove("num-narrow");
@@ -38,15 +54,18 @@
     if (f.wrap || f.wrapText || f.shrink || f.rot) return;
     var need = textW(inner, s); if (need <= w) return;
     var v; try { v = S.getValue(S.workbook.active, id) } catch (e) {}
-    if (typeof v === "number") {
+    var day = td.classList.contains("al-r");
+    if (typeof v === "number" || day) {
       if (S._showFormulas) return;
-      if ((!cell || !cell.numfmt || cell.numfmt === "general") && v % 1 && Math.abs(v) < 1e15) {
+      if (!day && (!cell || !cell.numfmt || cell.numfmt === "general") && v % 1 && Math.abs(v) < 1e15) {
         var ds = (s.split(".")[1] || "").length;
         for (var d = Math.min(ds, 12) - 1; d >= 0; d--) {
           var t = v.toFixed(d);
           if (textW(inner, t) <= w && (+t !== 0 || d === 0 && Math.abs(v) < .5 && w > 8)) { inner.textContent = t; td._k = null; td.title = s; td._fitT = 1; return }
         }
       }
+      /* a column nobody has sized grows to show its number or date; one sized by hand shows #### */
+      if (free(p.c) && need < 205) { wide[p.c] = Math.max(wide[p.c] || 0, Math.ceil(need) + 16); any = 1; return }
       td.classList.add("num-narrow"); return;
     }
     if (f.align && f.align !== "left") return;
@@ -73,23 +92,53 @@
       }
       if (has) fit(td); else clear(td);
     });
+    if (any) grow();
+    /* frozen rows stick at the heights they really have, which large text can change */
+    var fz = S.freezeCount && S.freezeCount().rows; if (fz && S.applyFreeze) { var sig = ""; for (var r = 0; r < Math.min(fz, 40); r++) { var tr = S.getRowEl && S.getRowEl(r); if (tr) sig += tr.offsetHeight + "," } if (sig !== frozen) { frozen = sig; S.applyFreeze() } }
   }
   function mark(td) { dirty.add(td); if (!raf) raf = requestAnimationFrame(pass) }
+  /* with no alignment chosen, dates go right and TRUE and FALSE go in the middle */
+  function side(td, id) {
+    if (td && td.firstChild) { var ce0 = S.cells[id], tx = td.firstChild.textContent, plain = tx && !(ce0 && ce0.fmt && ce0.fmt.align), isD = !!plain && /^\d{4}-\d\d-\d\d( \d\d:\d\d(:\d\d)?)?$/.test(tx), isB = !!plain && /^(TRUE|FALSE)$/.test(tx); if (isD !== td.classList.contains("al-r")) td.classList.toggle("al-r", isD); if (isB !== td.classList.contains("al-c")) td.classList.toggle("al-c", isB) }
+    /* large text makes its row taller, as in Excel, unless the row was sized by hand */
+    var fz = S.cells[id] && S.cells[id].fmt, px = fz && fz.size ? fz.size * 4 / 3 : 0, big = px > 19 && td.firstChild ? Math.ceil(px * 1.28) + "px" : ""; if (big || td._big) { td._big = !!big; if (td.firstChild && td.firstChild.style) td.firstChild.style.lineHeight = big }
+  }
   var acd = S.applyCellDisplay;
   S.applyCellDisplay = function (td, id) {
     if (td && td._fitT) { td._fitT = 0; td.title = "" }
-    var r = acd.apply(this, arguments); if (td) { if (td.firstChild && td.firstChild.textContent || td._had) mark(td) } return r;
+    var r = acd.apply(this, arguments);
+    side(td, id);
+    if (td) { if (td.firstChild && td.firstChild.textContent || td._had) mark(td) } return r;
   };
-  S.refreshFit = function () { T.querySelectorAll("td.cell").forEach(function (td) { if (td._had || !bare(td)) mark(td) }) };
+  S.refreshFit = function () { T.querySelectorAll("td.cell").forEach(function (td) { if (td._had || !bare(td)) { side(td, idOf(td)); mark(td) } }) };
   /* a number typed into a column of normal width makes the column wide enough, as Excel does */
   function widenFor(id) {
-    var p = E.parseRef(id), td = S._tdMap && S._tdMap[id]; if (!p || !td || S.colWidths[p.c] && S.colWidths[p.c] !== 75) return;
+    var p = E.parseRef(id), td = S._tdMap && S._tdMap[id]; if (!p || !td || !free(p.c)) return;
     var v = S.getValue(S.workbook.active, id); if (typeof v !== "number") return;
     var s = S.displayValue(id).text, need = Math.ceil(textW(td.firstChild, s)) + 16;
     var c = S.cells[id]; if (need <= colW(p.c) || need > 220 || v % 1 && (!c.numfmt || c.numfmt === "general")) return;
     var col = T.querySelectorAll("colgroup col")[p.c + 1]; if (!col) return;
-    var d = need - colW(p.c); S.colWidths[p.c] = need; col.style.width = need + "px"; T.style.width = (parseFloat(T.style.width) || T.offsetWidth) + d + "px"; S.refreshFit();
+    var d = need - colW(p.c); S.colWidths[p.c] = need; gave(p.c, need); col.style.width = need + "px"; T.style.width = (parseFloat(T.style.width) || T.offsetWidth) + d + "px"; S.refreshFit();
   }
+
+  /* sizes and hidden marks travel with their columns and rows when some are added or removed */
+  S._structHooks.push(function (kind, at, d) {
+    var col = /^c/.test(kind), sh = S.workbook.sheets[S.workbook.active]; if (!sh) return;
+    var move = function (o) { if (!o) return; var x = {}, k; for (k in o) { var n = +k; if (d < 0 && n >= at && n < at - d) continue; x[n >= at ? n + d : n] = o[k] } for (k in o) delete o[k]; for (k in x) o[k] = x[k]; return x };
+    var z = move(col ? S.colWidths : S.rowHeights), l = col ? ["autoW", "hiddenCols"] : ["hiddenRows"]; if (d > 0 && at > 0 && z && z[at - 1] && !(col && sh.autoW && sh.autoW[at - 1])) for (var i = 0; i < d; i++) (col ? S.colWidths : S.rowHeights)[at + i] = z[at - 1];
+    l.forEach(function (n) { if (!Array.isArray(sh[n])) move(sh[n]); else sh[n] = sh[n].map(Number).filter(function (v) { return !(d < 0 && v >= at && v < at - d) }).map(function (v) { return v >= at ? v + d : v }) });
+  });
+
+  /* a border around the whole selection, and every heading it covers marked */
+  var usv = S.updateSelectionVisuals, edged = [], lit = [];
+  S.updateSelectionVisuals = function () {
+    var r = usv.apply(this, arguments); edged.forEach(function (t) { t.classList.remove("rg", "rg-t", "rg-b", "rg-l", "rg-r") }); lit.forEach(function (t) { t.classList.remove("hl2") }); edged = []; lit = [];
+    if (S.rangeAnchor === S.rangeEnd) return r; var a = E.parseRef(S.rangeAnchor), b = E.parseRef(S.rangeEnd); if (!a || !b) return r;
+    var c1 = Math.min(a.c, b.c), c2 = Math.max(a.c, b.c), r1 = Math.min(a.r, b.r), r2 = Math.max(a.r, b.r);
+    T.querySelectorAll("td.cell.inrange,td.cell.selected").forEach(function (td) { var p = E.parseRef(idOf(td)), k = ["rg"]; if (!p || p.c < c1 || p.c > c2 || p.r < r1 || p.r > r2) return; if (p.r === r1) k.push("rg-t"); if (p.r + td.rowSpan - 1 >= r2) k.push("rg-b"); if (p.c === c1) k.push("rg-l"); if (p.c + td.colSpan - 1 >= c2) k.push("rg-r"); td.classList.add.apply(td.classList, k); edged.push(td) });
+    T.querySelectorAll("th.colhead").forEach(function (h) { var c = +h.dataset.col; if (c >= c1 && c <= c2) { h.classList.add("hl2"); lit.push(h) } }); T.querySelectorAll("tbody th.rowhead").forEach(function (h) { var n = +h.dataset.row; if (n >= r1 && n <= r2) { h.classList.add("hl2"); lit.push(h) } });
+    return r;
+  };
 
   /* ---------- 2. Typed values: new lines and fractions ---------- */
   var ce = S.commitEdit;

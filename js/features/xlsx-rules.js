@@ -186,6 +186,7 @@
       });
     });
     if (rules.length) sh.cf = rules.sort(function (a, b) { return a[0] - b[0] }).map(function (x) { return x[1] });
+    var vw = all("sheetView")[0], no = function (k) { return /^(0|false)$/.test(vw && vw.getAttribute(k) || "") }; if (no("showGridLines")) sh.noGrid = true; if (no("showRowColHeaders")) sh.noHead = true;
     var p = all("pane")[0]; if (p && /^frozen/.test(p.getAttribute("state") || "")) { var X = Math.floor(+p.getAttribute("xSplit") || 0), Y = Math.floor(+p.getAttribute("ySplit") || 0); if (X || Y) sh.freeze = { rows: Y, cols: X } }
     return left;
   }

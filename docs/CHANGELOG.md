@@ -4,6 +4,15 @@ What changed in each version of Sheet Omega, newest first.
 
 ## Not released yet
 
+**Grid**
+- Cell boxes are clearly visible in every theme and at phone width, as in Excel and Google Sheets. Gridlines and headings are now a setting of each sheet, can be undone, and travel in Excel files both ways. Before, one switch hid them everywhere.
+- A selected range has a border around it, all its headings are marked, and its first cell stays the active one, so typing goes there. Enter and Tab move inside the range, Shift+Enter moves up, and arrows step over hidden rows and columns.
+- Dates sit on the right, TRUE and FALSE in the middle. A column nobody has sized grows to show its numbers and dates; one sized by hand shows ####. Large text makes its row taller.
+- Resizing can be undone, and several selected columns or rows resize together. Widths, heights and hidden marks move with their columns and rows when some are added or removed.
+- Long text is shown in full in frozen rows, and frozen rows with large text no longer slide under each other.
+- The status bar no longer counts empty cells as zeros. Renaming a sheet also updates dropdown lists, pivot tables and slicers that use it.
+- AI control: a dropdown can take its choices from a range, a choice and the list it depends on can be written in one step, sheets can be renamed while the window is in the background, and typing keeps the selected range.
+
 **Page Layout**
 - One page builder now draws the preview, the printout, the web page and the PDF, so all four match. The PDF is made inside the app, with selectable text, charts, shapes and any script.
 - New: repeat columns as well as rows, any scale from 10 to 400 percent, Save PDF, Use on all sheets, and a header and footer window with ready-made choices, a live sample, watermark, black and white, and draft.

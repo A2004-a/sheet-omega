@@ -281,9 +281,12 @@ if(document.readyState==="complete")init();else window.addEventListener("load",i
 
 /* script[160] #amiyo-view-s1 (orig L5843) */
 (function(){function init(){var w=document.getElementById("gridWrap");if(!w)return;
-[["btnToggleGridlines","am-nogrid","Gridlines","amiyoViewNoGrid"],["btnToggleHeadings","am-nohead","Headings","amiyoViewNoHead"]].forEach(function(t){var b=document.getElementById(t[0]);if(!b)return;
-function set(off){w.classList.toggle(t[1],off);b.textContent=t[2]+": "+(off?"Off":"On");b.setAttribute("aria-pressed",String(!off));b.classList.toggle("active",!off);try{localStorage.setItem(t[3],off?"1":"0")}catch(e){}fix()}
-b.addEventListener("click",function(){set(!w.classList.contains(t[1]))});var off=false;try{off=localStorage.getItem(t[3])==="1"}catch(e){}set(off)});
+/* Lines and headings are shown or hidden for each sheet, saved with it, and on for a new one. */
+var S=window.__AmiyoCtx,T=[["btnToggleGridlines","am-nogrid","Gridlines","noGrid"],["btnToggleHeadings","am-nohead","Headings","noHead"]];
+["amiyoViewNoGrid","amiyoViewNoHead"].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+function show(){var sh=S.workbook.sheets[S.workbook.active]||{},ch=false;T.forEach(function(t){var off=!!sh[t[3]],b=document.getElementById(t[0]);if(w.classList.contains(t[1])!==off){w.classList.toggle(t[1],off);ch=true}if(b&&b.dataset.off!==String(off)){b.dataset.off=off;b.textContent=t[2]+": "+(off?"Off":"On");b.title=(off?"Show":"Hide")+" the "+t[2].toLowerCase()+" on this sheet";b.setAttribute("aria-pressed",String(!off));b.classList.toggle("active",!off)}});if(ch)fix()}
+T.forEach(function(t){var b=document.getElementById(t[0]);if(b)b.addEventListener("click",function(){try{S.pushUndo()}catch(e){}var sh=S.workbook.sheets[S.workbook.active];if(sh[t[3]])delete sh[t[3]];else sh[t[3]]=true;S.scheduleSave();show()})});
+["renderAll","buildTable","renderTabs"].forEach(function(n){var f=S[n];S[n]=function(){var r=f.apply(this,arguments);show();return r}});show();
 var _tbl=w.querySelector("table.sheet");if(_tbl)new MutationObserver(fix).observe(_tbl,{attributes:true,attributeFilter:["class"]});window.addEventListener("resize",fix);fix()}
 function fix(){if(window.__AmiyoFreezeV2)return;var w=document.getElementById("gridWrap"),t=w&&w.querySelector("table.sheet");if(!t||!t.tHead||!t.tBodies[0])return;var rows=t.tBodies[0].rows,hr=t.tHead.rows[0];if(!rows.length||!hr)return;
 var first=rows[0],h=w.classList.contains("am-nohead")?0:hr.offsetHeight,cells=first.cells;

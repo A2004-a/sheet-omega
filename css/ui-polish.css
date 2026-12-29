@@ -177,7 +177,7 @@ td.fx-trace{outline:3px solid var(--fx)!important;outline-offset:-3px}
 /* style[70] #amiyo-mcp-css (orig L5665) */
 
 /* style[71] (orig L5842) */
-#gridWrap.am-nogrid .sheet td{border-color:transparent!important}#gridWrap.am-nohead .sheet thead,#gridWrap.am-nohead .sheet th.rowhead{display:none!important}#gridWrap.am-nohead .sheet colgroup col:first-child{display:none}
+#gridWrap.am-nohead .sheet thead,#gridWrap.am-nohead .sheet th.rowhead{display:none!important}#gridWrap.am-nohead .sheet colgroup col:first-child{display:none}
 
 /* style[72] #cosmos-ui-polish-01 (orig L6770) */
 /* UI polish 01: floating MCP button no longer covers the grid */
@@ -453,6 +453,7 @@ td.cell.num-narrow::after{content:"##########################";position:absolute
 .gp-dlg li{display:flex;gap:8px;margin:6px 0}.gp-dlg li button:first-child{flex:1;text-align:left}.gp-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.gp-mute{color:var(--text-muted)}.gp-err{color:var(--danger);min-height:1.4em}
 
 td.cell.ov-src{overflow:visible!important;contain:none!important;text-overflow:clip!important}
+table.sheet.fz-v2 tr.fz-row td.cell.ov-src{z-index:13!important}
 .filter-val-row .flt-only{order:1}.filter-val-row span:nth-of-type(2){order:2;min-width:22px;text-align:right}
 .gp-dlg .tb-btn:not(.primary){border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:7px 12px}.gp-dlg .tb-btn{padding:7px 14px}.gp-dlg input.tb-select{padding:8px 10px;height:auto;font-size:13.5px}
 

@@ -57,11 +57,18 @@ body .icon{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke
 #sheet td.cell{font-family:var(--font-ui);font-size:13px;font-variant-numeric:tabular-nums}
 #sheet th.colhead,#sheet th.rowhead,#sheet th.corner{background:var(--head-bg);color:var(--head-fg);font:500 12px var(--font-ui)}
 #sheet th.colhead{height:28px}
-#sheet th.colhead.hl,#sheet th.rowhead.hl{background:var(--teal-soft);color:var(--teal-deep);font-weight:650}
-[data-theme=obsidian] #sheet th.hl,[data-theme=cyber] #sheet th.hl{background:var(--line);color:var(--teal)}
-#sheet td.vg-cs{border-bottom:1px solid var(--line-soft)}
-#sheet th,#sheet td{border-color:var(--line-soft)}
+#sheet th.colhead.hl,#sheet th.rowhead.hl,#sheet th.hl2{background:var(--teal-soft);color:var(--teal-deep);font-weight:650}
+[data-theme=obsidian] #sheet th.hl,[data-theme=cyber] #sheet th.hl,[data-theme=obsidian] #sheet th.hl2,[data-theme=cyber] #sheet th.hl2{background:var(--line);color:var(--teal)}
+/* the lines between cells: clear enough to see every box, quieter than borders set by hand */
+:root{--cell-line:#d3d7dc;--head-line:#c3c9d0}[data-theme=obsidian]{--cell-line:#2f3b52;--head-line:#3b4963}[data-theme=cyber]{--cell-line:#4b2c88;--head-line:#5e3aa6}[data-theme=emerald]{--cell-line:#c5dccd;--head-line:#aacdb6}[data-theme=studio]{--cell-line:#d8d5d2;--head-line:#c7c3bf}[data-theme=dark]{--cell-line:#30443d;--head-line:#3d564d}
+#sheet td.vg-cs{border-bottom:1px solid var(--cell-line)}
+#sheet td{border-color:var(--cell-line)}#sheet th{border-color:var(--head-line)}
+#gridWrap.am-nogrid #sheet td{border-color:transparent}
 #sheet td.cell.selected{box-shadow:none;background:var(--paper)}
+#sheet td.cell.inrange{background:color-mix(in srgb,var(--teal) 13%,var(--paper))}
+#sheet td.cell.rg{box-shadow:inset 0 var(--rt,0px) 0 var(--teal),inset 0 var(--rb,0px) 0 var(--teal),inset var(--rl,0px) 0 0 var(--teal),inset var(--rr,0px) 0 0 var(--teal);outline:none}
+#sheet td.rg-t{--rt:2px}#sheet td.rg-b{--rb:-2px}#sheet td.rg-l{--rl:2px}#sheet td.rg-r{--rr:-2px}
+#sheet td.al-r>.inner{text-align:right}#sheet td.al-c>.inner{text-align:center}
 .tabbar{background:var(--cream)!important}
 .sheet-tab{font:500 12.5px var(--font-ui)!important;border-radius:7px!important;color:var(--text-muted)}
 .sheet-tab.active{background:var(--paper)!important;color:var(--text)!important;box-shadow:0 0 0 1px var(--line)}
@@ -180,3 +187,4 @@ html.so-mac:not(.so-full) #amiyoOneLine .wordmark-wrap{margin-left:68px!importan
 .dt-say{font-weight:600}.dt-clash{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:7px}.dt-modal [hidden]{display:none!important}.dt-modal .rd-cols{max-height:170px;overflow:auto}
 #shelfData .dt-off{opacity:.55}#shelfData #btnImportExcel,#shelfData #btnExportMenu{font-weight:600}
 @media(max-width:600px){.dt-lv{flex-wrap:wrap}.dt-lv>span{width:100%}}
+select.dv-dropdown{appearance:none;-webkit-appearance:none;box-sizing:border-box;padding:0 0 0 30px;border:1px solid var(--line);border-radius:4px;cursor:pointer;color:var(--text);background:var(--paper) linear-gradient(45deg,transparent 50%,currentColor 50%) 6px 55%/5px 5px no-repeat;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-position:5px 55%,10px 55%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
