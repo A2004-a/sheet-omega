@@ -26,7 +26,9 @@ jobs:
           cp -R "/Volumes/Sheet Omega/Sheet Omega.app" /tmp/
           codesign --verify --deep --strict "/tmp/Sheet Omega.app"
           lipo -archs "/tmp/Sheet Omega.app/Contents/MacOS/Sheet Omega"
-          open "/tmp/Sheet Omega.app"; sleep 8; pgrep -x "Sheet Omega"
+          open "/tmp/Sheet Omega.app"
+          for i in $(seq 30); do pgrep -x "Sheet Omega" && break; sleep 2; done
+          sleep 5; pgrep -x "Sheet Omega"
       - uses: actions/upload-artifact@v4
         with: { name: mac, path: dist/, if-no-files-found: error }
 
