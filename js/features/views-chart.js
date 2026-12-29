@@ -87,6 +87,7 @@
 
   var LIM = { funnel: 12, radar: 16 };
   /* a pie of many slices: the small ones become one slice */
+  V.fold = fold;
   function fold(d) {
     var v = d.series[0].vals, n = d.cats.length, ord = v.map(function (_, i) { return i }).sort(function (a, b) { return (v[b] || 0) - (v[a] || 0) }), keep = {}, rest = []; if (n <= 10) return d;
     ord.forEach(function (i, k) { if (k < 9) keep[i] = 1; else rest.push(i) }); rest = rest.filter(function (i) { return v[i] > 0 }); var ks = Object.keys(keep).map(Number), add = function (a, x) { return ks.map(function (i) { return a[i] }).concat(rest.length ? [x] : []) };

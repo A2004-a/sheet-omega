@@ -27,7 +27,19 @@ What changed in each version of Sheet Omega, newest first.
 - Bubble, scatter and 3D points choose enough columns by themselves. Candle finds Open, High, Low and Close, and says what is missing.
 - 3D columns with one series are square instead of long walls, and the 3D pie shows full names.
 
+**Dashboard**
+- One bar for all tabs: sheet, search, dates, filter, export and add card. The dates chosen there now hold for every tab; before, there were two date menus that did not agree. Single months and years can be chosen too.
+- Tabs open at once. Before, each stayed blank for most of a second while an entrance effect played.
+- The Reports tab, with the written summary, shows on every sheet with records. It was missing on most.
+- Every bar, slice, point and small chart can be clicked: a choice filters the dashboard, anything else opens its records.
+- Notes typed below a table are no longer counted as records, and Open, High, Low and Close are averaged instead of added up.
+- Number cards fill their rows evenly, Records shows its trend, the breakdown table is no longer cut off, and the pivot table starts with a column that has groups.
+- Export has one menu: picture, PDF, Excel, copied values. Changes to cards can be undone.
+
 **AI control**
+- New `dashboard` tool: one call sets the tab, dates, filters, search and cards, and returns every number shown. A mistake changes nothing and says what is possible.
+- “mark Howrah in Total Amount by City” clicks a mark on any dashboard chart, and every dashboard menu has a name.
+- Undo takes back a chart or dashboard set-up by itself, not the cell change before it.
 - New `chart_view` tool: one call sets up any 2D or 3D chart and returns its title, finding and numbers.
 - The cursor can click a chart mark by name, such as “mark Howrah”, drag a 3D chart to turn it, and choose options such as “None” and “All”, which were refused before.
 - Setup for OpenCode 2 uses its current layout; older entries are updated. `install all` sets up all three apps, `install` repairs an entry that points to a moved file and keeps your own settings, and `doctor` checks each app.
@@ -36,6 +48,7 @@ What changed in each version of Sheet Omega, newest first.
 - Saving: when a large save finished after a newer small one, the newer edits could be lost. The newest copy is now always kept, and edits made just before closing are saved.
 - The buttons in the Watch Window and some finance and script windows did nothing when clicked.
 - Download chart as PNG failed.
+- A hover label could stay on screen after its chart was redrawn, and the open view’s tab could be out of sight in a narrow window.
 - Record view: a long column name pushed the “Turn the order round” button out of reach.
 - The built-in self-test runs on a blank sheet and leaves your workbook as it was.
 

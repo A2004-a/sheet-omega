@@ -190,8 +190,11 @@ window.__AmiyoCtx = window.__AmiyoCtx || {};
   }
   var tip = null;
   function tipEl() { if (!tip) { tip = document.createElement("div"); tip.id = "chTip"; tip.setAttribute("role", "status"); document.body.appendChild(tip) } return tip }
-  function hide() { if (tip) tip.style.display = "none" }
+  /* the label goes with its chart, also when the chart is redrawn under a still mouse */
+  var gone = 0;
+  function hide() { clearInterval(gone); if (tip) tip.style.display = "none" }
   function showTip(e, title, rows) {
+    var of = e.target.closest && e.target.closest("svg"); clearInterval(gone); if (of) gone = setInterval(function () { if (!of.isConnected || !of.getClientRects().length) hide() }, 60);
     var t = tipEl(); t.textContent = "";
     if (title) { var h = document.createElement("b"); h.textContent = title; t.appendChild(h) }
     rows.forEach(function (r) {
