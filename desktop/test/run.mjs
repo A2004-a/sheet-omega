@@ -1,5 +1,5 @@
 /* Starts a finished app, runs checks.js in it, takes a picture, and checks that an export reaches the disk.
-   node run.mjs cdp <app.exe> <picture>          Windows (WebView2)
+   node run.mjs self <app.exe> <picture>         Windows, a build with the feature "selftest"
    node run.mjs port <number> <picture>          Android, after adb forward
    node run.mjs webdriver <binary> <picture>     Linux (WebKitWebDriver) */
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawn } from "node:child_process"; import { fileURLToPath } from "node:url";
@@ -20,6 +20,12 @@ async function cdp(port) {
   const shot = await send("Page.captureScreenshot", { format: "png" }); if (shot.result?.data) fs.writeFileSync(picture, Buffer.from(shot.result.data, "base64"));
   return JSON.parse(r.result.result.value);
 }
+async function self(app) {
+  const js = path.resolve("test-out/checks-only.js"), out = path.resolve("test-out/self.json");
+  fs.writeFileSync(js, code.replace(/^\/\*.*?\*\//s, "").trim());
+  kids.push(spawn(app, [], { stdio: "inherit", env: { ...process.env, SO_TEST: js, SO_OUT: out } }));
+  return JSON.parse(await later("The result", () => fs.existsSync(out) && fs.readFileSync(out, "utf8"), 180));
+}
 async function webdriver(binary) {
   kids.push(spawn("WebKitWebDriver", ["--port=4444"], { stdio: "inherit", env: { ...process.env, TAURI_WEBVIEW_AUTOMATION: "true" } }));
   const call = async (method, p, body) => { const r = await (await fetch("http://127.0.0.1:4444" + p, { method, headers: { "content-type": "application/json" }, body: body && JSON.stringify(body) })).json(); if (r.value?.error) throw new Error(r.value.error + ": " + r.value.message); return r.value };
@@ -32,8 +38,7 @@ async function webdriver(binary) {
 }
 let bad = 0;
 try {
-  if (kind === "cdp") kids.push(spawn(target, [], { stdio: "inherit", env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" } }));
-  const r = kind === "webdriver" ? await webdriver(target) : await cdp(kind === "cdp" ? 9222 : target);
+  const r = kind === "webdriver" ? await webdriver(target) : kind === "self" ? await self(target) : await cdp(target);
   if (kind !== "port") { r.export = await later("The export", () => saved()[0], 15).catch((e) => String(e.message)); if (!saved().length) r.ok = false }
   console.log(JSON.stringify(r, null, 1)); fs.writeFileSync(picture.replace(/\.png$/, ".json"), JSON.stringify(r, null, 1)); if (!r.ok) bad = 1;
 } catch (e) { console.error(e); fs.writeFileSync(picture.replace(/\.png$/, ".json"), JSON.stringify({ ok: false, error: String(e) })); bad = 1 }

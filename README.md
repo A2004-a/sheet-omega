@@ -5,14 +5,16 @@
   Your workbook stays on your computer. No account needed.</p>
 
   <p>
-    <a href="https://github.com/A2004-a/sheet-omega/releases/latest"><img src="https://img.shields.io/badge/Release-v0.8.0-0f766e?style=for-the-badge" alt="Release v0.8.0" /></a>
-    <img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%2B%20Intel-1e3a8a?style=for-the-badge" alt="macOS, Apple Silicon and Intel" />
+    <a href="https://github.com/A2004-a/sheet-omega/releases/latest"><img src="https://img.shields.io/badge/Release-v1.0.0-0f766e?style=for-the-badge" alt="Release v1.0.0" /></a>
+    <img src="https://img.shields.io/badge/Mac%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20Android-1e3a8a?style=for-the-badge" alt="Mac, Windows, Linux and Android" />
     <img src="https://img.shields.io/badge/Runs-Offline-047857?style=for-the-badge" alt="Runs offline" />
   </p>
 
   <p>
-    <a href="https://github.com/A2004-a/sheet-omega/releases/download/v0.8.0/Sheet-Omega.dmg"><b>Download for Mac</b></a> ·
-    <a href="#downloads">Windows and Android</a> ·
+    <a href="https://github.com/A2004-a/sheet-omega/releases/latest/download/Sheet-Omega.dmg"><b>Mac</b></a> ·
+    <a href="https://github.com/A2004-a/sheet-omega/releases/latest/download/Sheet-Omega-Setup.exe"><b>Windows</b></a> ·
+    <a href="https://github.com/A2004-a/sheet-omega/releases/latest/download/Sheet-Omega.apk"><b>Android</b></a> ·
+    <a href="#downloads"><b>Linux and more</b></a> ·
     <a href="#run-or-build-it-yourself">Run in a browser</a> ·
     <a href="docs/CHANGELOG.md">What’s new</a>
   </p>
@@ -88,15 +90,23 @@ COSMOS, the built-in assistant, is different: it follows written rules, is not a
 
 ## Downloads
 
-The Mac app is version **0.8.0**. The Windows and Android files are still the older **v0.0.1**, without most of what you see on this page. To use 0.8.0 on those systems, run it in a browser. All files are on the [Releases page](https://github.com/A2004-a/sheet-omega/releases).
+Every file is version **1.0.0**, with the same features. All files and their checksums are on the [Releases page](https://github.com/A2004-a/sheet-omega/releases/latest).
 
-| Platform | Direct Download | Size | Notes |
-| --- | --- | --- | --- |
-| **Windows (Installer)**, v0.0.1 | **[Download `Sheet-Omega-Setup-v0.0.1.exe`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega-Setup-v0.0.1.exe)** | 2.6 MB | Per-user NSIS installer (`%LOCALAPPDATA%\Sheet Omega`) with running-instance detection |
-| **Windows (Portable)**, v0.0.1 | **[Download `Sheet-Omega.exe`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega.exe)** | 4.5 MB | Standalone Tauri v2 desktop binary (`x86_64`) |
-| **macOS (Universal DMG), v0.8.0** | **[Download `Sheet-Omega.dmg`](https://github.com/A2004-a/sheet-omega/releases/download/v0.8.0/Sheet-Omega.dmg)** | 3.0 MB | For Apple Silicon and Intel, macOS 12 or newer. The app is not notarized by Apple: if macOS blocks the first launch, open System Settings → Privacy & Security and press **Open Anyway** |
-| **macOS (Portable ZIP)**, v0.0.1 | **[Download `Sheet-Omega-Mac-v0.0.1.zip`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega-Mac-v0.0.1.zip)** | 2.3 MB | Offline Mac launcher (`Open-Sheet-Omega-Mac.command`) + local `.dmg` builder |
-| **Android**, v0.0.1 | **[Download `Sheet-Omega.apk`](https://github.com/A2004-a/sheet-omega/releases/download/v0.0.1/Sheet-Omega.apk)** | 1.8 MB | Signed v2/v3 APK (`minSdk 24`, `targetSdk 34`) with WebView file export & print bridge |
+| System | File | Notes |
+| --- | --- | --- |
+| **Mac** | [`Sheet-Omega.dmg`](https://github.com/A2004-a/sheet-omega/releases/latest/download/Sheet-Omega.dmg) | Apple Silicon and Intel, macOS 12 or newer |
+| **Windows, installer** | [`Sheet-Omega-Setup.exe`](https://github.com/A2004-a/sheet-omega/releases/latest/download/Sheet-Omega-Setup.exe) | 64-bit Windows 10 or 11, installs for you only, no administrator needed |
+| **Windows, no installation** | [`Sheet-Omega.exe`](https://github.com/A2004-a/sheet-omega/releases/latest/download/Sheet-Omega.exe) | The same app as one file |
+| **Android** | [`Sheet-Omega.apk`](https://github.com/A2004-a/sheet-omega/releases/latest/download/Sheet-Omega.apk) | Android 7 or newer |
+| **Linux, Debian and Ubuntu** | [`Sheet-Omega.deb`](https://github.com/A2004-a/sheet-omega/releases/latest/download/Sheet-Omega.deb) | 64-bit, Ubuntu 22.04 or newer |
+| **Linux, Fedora and openSUSE** | [`Sheet-Omega.rpm`](https://github.com/A2004-a/sheet-omega/releases/latest/download/Sheet-Omega.rpm) | 64-bit |
+| **Linux, any** | [`Sheet-Omega.AppImage`](https://github.com/A2004-a/sheet-omega/releases/latest/download/Sheet-Omega.AppImage) | 64-bit; make it executable, then open it |
+| **Any browser** | [`Sheet-Omega-Web.zip`](https://github.com/A2004-a/sheet-omega/releases/latest/download/Sheet-Omega-Web.zip) | The app as web files, see below |
+
+**First start.** The apps do not carry a paid certificate, so your system may warn you:
+- **Mac:** open System Settings → Privacy & Security and press **Open Anyway**.
+- **Windows:** press **More info**, then **Run anyway**. Windows 10 may also ask for the free [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/); Windows 11 has it.
+- **Android:** allow your browser or file manager to install apps. The old 0.0.1 app has another signing key, so 1.0.0 cannot update it: save your workbooks as Excel files, remove the old app, then install this one.
 
 ## Run or build it yourself
 
@@ -109,32 +119,32 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 Then open `http://127.0.0.1:8080/index.html`.
 
-### Windows (`Sheet-Omega.exe` & `Sheet-Omega-Setup.exe`)
-Requires Python (with Pillow), Rust/MSVC (`cargo`), and NSIS:
-
-```bash
-python desktop/build_exe.py
-```
-
-### macOS (`Sheet-Omega.dmg`)
-Requires only macOS with the Xcode Command Line Tools:
+### Mac
+Needs only the Xcode Command Line Tools:
 
 ```bash
 bash desktop/build_dmg.sh
 ```
 
-Or run the **Build macOS DMG** workflow in GitHub Actions (`.github/workflows/build-mac-dmg.yml`), which builds the native Swift app for Apple Silicon and Intel and attaches `Sheet-Omega.dmg` on version tags (`v*`).
-
-### Android (`Sheet-Omega.apk`)
-Requires Python (with Pillow), Android SDK Build Tools (`36.0.0` + Platform `android-34`), and JDK 11+:
+### Windows and Linux
+Needs Python 3, Node and Rust, and on Windows also the MSVC build tools and NSIS:
 
 ```bash
-python android/build_apk.py
+python3 desktop/build_app.py
 ```
+
+### Android
+Needs JDK 17 or newer and an Android SDK (`ANDROID_HOME`) with build-tools and `platforms;android-34`:
+
+```bash
+python3 android/build_apk.py
+```
+
+[`release.yml`](.github/workflows/release.yml) builds all of them on GitHub, starts each app and runs the checks in [`desktop/test`](desktop/test) inside it.
 
 ## Tests
 
-Results for 0.8.0, run in WebKit on macOS:
+Results for 1.0.0. The formula and quality checks also passed inside the finished Mac, Windows, Linux and Android apps.
 
 | Suite | Passed |
 | --- | --- |
@@ -157,7 +167,7 @@ js/features/   Views, tools, tasks, queries, AI control
 js/cosmos/     COSMOS assistant
 js/data/       Tables and templates
 js/tests/      Test suites
-desktop/       Mac app (Swift), MCP helper, Windows app (Tauri)
+desktop/       Mac app (Swift), MCP helper, Windows and Linux app (Tauri)
 android/       Android app
 docs/          Changelog, audit, pictures
 ```

@@ -7,6 +7,7 @@ What changed in each version of Sheet Omega, newest first.
 **Downloads**
 - The Windows and Android apps are now the same version as the Mac app; they had stayed at 0.0.1. Linux is new.
 - Links to web pages open in your usual browser on Windows and Linux, and the Android app can open several files at once.
+- On phones, the second scrollbar beside the sheet is gone.
 
 **Grid**
 - Cell boxes are clearly visible in every theme and at phone width, as in Excel and Google Sheets. Gridlines and headings are now a setting of each sheet, can be undone, and travel in Excel files both ways. Before, one switch hid them everywhere.

@@ -188,3 +188,5 @@ html.so-mac:not(.so-full) #amiyoOneLine .wordmark-wrap{margin-left:68px!importan
 #shelfData .dt-off{opacity:.55}#shelfData #btnImportExcel,#shelfData #btnExportMenu{font-weight:600}
 @media(max-width:600px){.dt-lv{flex-wrap:wrap}.dt-lv>span{width:100%}}
 select.dv-dropdown{appearance:none;-webkit-appearance:none;box-sizing:border-box;padding:0 0 0 30px;border:1px solid var(--line);border-radius:4px;cursor:pointer;color:var(--text);background:var(--paper) linear-gradient(45deg,transparent 50%,currentColor 50%) 6px 55%/5px 5px no-repeat;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-position:5px 55%,10px 55%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+#gridWrap:has(>#sheetViewContainer.active){display:flex;flex-direction:column;overflow:hidden}
+@media (hover:none) and (pointer:coarse){#datasetViewsBar::-webkit-scrollbar,#excelStatusBar::-webkit-scrollbar,#tabbar::-webkit-scrollbar{display:none}}
