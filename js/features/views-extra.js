@@ -32,7 +32,12 @@
     var P = svg.__plot, r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, sl = e.target.closest && e.target.closest(".ch-slice"), i = -1;
     if (sl) { var pos = d.cats.map(function (_, k) { return k }).filter(function (k) { return d.series[0].vals[k] > 0 }); i = pos[slice.call(svg.querySelectorAll(".ch-slice")).indexOf(sl)] }
     else if (P && !P.scat) { var x = (e.clientX - r.left) * vb.width / r.width, y = (e.clientY - r.top) * vb.height / r.height; if (x < P.px || x > P.px + P.pw || y < P.py || y > P.py + P.ph) return -1; i = Math.floor((P.horiz ? (y - P.py) / P.ph : (x - P.px) / P.pw) * P.n) }
+    if (i < 0 && !P) i = V.tipHit((e.target.closest && e.target.closest("[data-tip]") || svg).getAttribute("data-tip"), d);
     return i >= 0 && i < d.cats.length ? i : -1;
+  };
+  /* The group a mark stands for, read from its hover text ("Howrah: 24.7K", "Surya · Howrah: 21.6K"). The longest name wins. */
+  V.tipHit = function (t, d) {
+    var i = -1; if (!t) return i; d.cats.forEach(function (c, k) { var n = [c + ":", c + " cumulative:", c + " | ", c + " / "].some(function (x) { return t.indexOf(x) === 0 || t.indexOf(" · " + x) >= 0 || t.indexOf("-> " + x) >= 0 || t.indexOf("→ " + x) >= 0 }); if (n && (i < 0 || c.length > d.cats[i].length)) i = k }); return i;
   };
   /* one total for a whole column, as a gauge reads it */
   V.gaugeSet = function (f, agg, rows, goal) {

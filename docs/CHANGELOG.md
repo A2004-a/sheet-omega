@@ -19,10 +19,24 @@ What changed in each version of Sheet Omega, newest first.
 - New on the tab: Lookup & Array, More, Name Manager, Use a name, Names from top row, Calculate now.
 - Average, Count, Max and Min now choose cells the same way as Sum, in one undo step.
 
+**Chart & 3D**
+- Every bar, slice, point and 3D shape can be clicked to open the records behind it.
+- The names under a chart are no longer cut off, and notes typed below a table are not counted as records.
+- Points in scatter, bubble, radar and lollipop charts show their values again when you hover.
+- An axis uses one unit (5K, 10K), narrow funnel bars have readable names, and a pie with many slices puts the smallest into “Other”.
+- Bubble, scatter and 3D points choose enough columns by themselves. Candle finds Open, High, Low and Close, and says what is missing.
+- 3D columns with one series are square instead of long walls, and the 3D pie shows full names.
+
+**AI control**
+- New `chart_view` tool: one call sets up any 2D or 3D chart and returns its title, finding and numbers.
+- The cursor can click a chart mark by name, such as “mark Howrah”, drag a 3D chart to turn it, and choose options such as “None” and “All”, which were refused before.
+- Setup for OpenCode 2 uses its current layout; older entries are updated. `install all` sets up all three apps, `install` repairs an entry that points to a moved file and keeps your own settings, and `doctor` checks each app.
+
 **Fixed**
 - Saving: when a large save finished after a newer small one, the newer edits could be lost. The newest copy is now always kept, and edits made just before closing are saved.
 - The buttons in the Watch Window and some finance and script windows did nothing when clicked.
 - Download chart as PNG failed.
+- Record view: a long column name pushed the “Turn the order round” button out of reach.
 - The built-in self-test runs on a blank sheet and leaves your workbook as it was.
 
 - **The AI cursor moves like a hand.** It glides to its target, arrives before it clicks, follows the cell while typing and shows each press. Before, clicks fired while the drawn pointer was still on its way.

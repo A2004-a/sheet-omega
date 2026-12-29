@@ -111,7 +111,7 @@ window.__AmiyoCtx = window.__AmiyoCtx || {};
       var f = frame(s, W, H), n = Math.min(d.cats.length, 40), se = d.series[0], r = range({ series: [se] });
       if (!isFinite(r[0])) return note(f, W, H, "No numbers to plot");
       var tk = K.ticks(Math.min(0, r[0]), Math.max(0, r[1])), lo = tk[0], hi = tk[tk.length - 1], L = Math.min(120, SOmax(null, d.cats.slice(0, n).map(function (c) { return trim(c, 15).length })) * 6 + 14), pw = W - L - 46, ph = H - f.top - 26, h = ph / n, X = function (v) { return L + (v - lo) / (hi - lo) * pw };
-      tk.forEach(function (t) { f.add("line", { x1: X(t), y1: f.top, x2: X(t), y2: f.top + ph, stroke: t === 0 ? AXIS : GRID }); f.text(X(t), f.top + ph + 16, fmt(t)) });
+      tk.forEach(function (t) { f.add("line", { x1: X(t), y1: f.top, x2: X(t), y2: f.top + ph, stroke: t === 0 ? AXIS : GRID }); f.text(X(t), f.top + ph + 16, (S.chTf ? S.chTf(tk) : fmt)(t)) });
       for (var i = 0; i < n; i++) {
         var v = se.vals[i], y = f.top + h * (i + .5); if (h > 11 || i % Math.ceil(12 / h) === 0) f.text(L - 7, y + 3.5, trim(d.cats[i], 15), "end");
         if (v === null) continue;

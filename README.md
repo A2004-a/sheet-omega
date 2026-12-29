@@ -71,7 +71,7 @@ There are also **Record** and **Form** views for reading and adding one entry at
 
 ## Let an AI app work in your sheet
 
-Claude Code, Codex and OpenCode can work in the open workbook through MCP. There are 42 tools for cells, formulas, charts, pictures and shapes, pivots, filters, rules, SQL, views, files and a cursor you can watch.
+Claude Code, Codex and OpenCode can work in the open workbook through MCP. There are 43 tools for cells, formulas, charts, pictures and shapes, pivots, filters, rules, SQL, views, files and a cursor you can watch.
 
 It is **off until you turn it on**. The helper listens only on your computer and needs a token. You choose Full control, Ask me first or Look only, and Pause and Stop stay on screen.
 
@@ -82,7 +82,7 @@ It is **off until you turn it on**. The helper listens only on your computer and
 node desktop/mcp/sheet-omega-mcp.mjs install claude
 ```
 
-Use `codex` or `opencode` in place of `claude`. In the Mac app, the helper is at `Sheet Omega.app/Contents/Resources/mcp/`.
+Use `codex`, `opencode` or `all` in place of `claude`. To check every app's setup and the connection, run the same line with `doctor` instead of `install claude`. In the Mac app, the helper is at `Sheet Omega.app/Contents/Resources/mcp/`.
 
 COSMOS, the built-in assistant, is different: it follows written rules, is not an AI model, and works offline.
 

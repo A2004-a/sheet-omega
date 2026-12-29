@@ -7,7 +7,7 @@
   var nm = function (a) { return AGG.filter(function (x) { return x[0] === a })[0][1] };
 
   S.dashHome = function (c, panes) {
-    var M = V.model(), pane = panes.overview; if (!M.rows.length || !pane) return;
+    var M = V.tidy(V.model()), pane = panes.overview; if (!M.rows.length || !pane) return;
     var old = el("details", { class: "dh-old" }, [el("summary", { text: "More values: all sheets, saved views and your own values" })]); while (pane.firstChild) old.appendChild(pane.firstChild);
     old.open = !!S._dashOldOpen; old.addEventListener("toggle", function () { S._dashOldOpen = old.open });
     var host = el("div", { class: "dh" }); pane.appendChild(host); pane.appendChild(old); last = { host: host }; board(host); report(panes.reports, M); profile(panes.all, M);
@@ -40,7 +40,7 @@
     if (k === "custom") { var f = a ? V.day(a) : -1e7, t = b ? V.day(b) : 1e7; return a && b ? [f, t, f - (t - f + 1), f - 1] : [f, t] } return [n - +k + 1, n, n - 2 * k + 1, n - +k];
   }
   function board(host) {
-    if (ro) ro.disconnect(); var M = V.model(), g = V.cfg("dash"), x = facts(M), rows0 = S._dashRows && S._dashRowsFor === S.workbook.active ? M.rows.filter(function (r) { return S._dashRows.has(r.r) }) : M.rows, dcol = M.fields.filter(function (f) { return f.type === "date" && f.h === g.dcol })[0] || x.date, rg = dcol && g.range ? range(g.range, g.from, g.to) : null, inR = function (a) { return rows0.filter(function (r) { var d = V.day(r.v[dcol.i]); return d !== null && d >= a[0] && d <= a[1] }) }, shown = rg ? inR(rg) : rows0, before = rg && rg[2] ? inR([rg[2], rg[3]]) : null, by = function (h) { return M.fields.filter(function (f) { return f.h === h })[0] };
+    if (ro) ro.disconnect(); var M = V.tidy(V.model()), g = V.cfg("dash"), x = facts(M), rows0 = S._dashRows && S._dashRowsFor === S.workbook.active ? M.rows.filter(function (r) { return S._dashRows.has(r.r) }) : M.rows, dcol = M.fields.filter(function (f) { return f.type === "date" && f.h === g.dcol })[0] || x.date, rg = dcol && g.range ? range(g.range, g.from, g.to) : null, inR = function (a) { return rows0.filter(function (r) { var d = V.day(r.v[dcol.i]); return d !== null && d >= a[0] && d <= a[1] }) }, shown = rg ? inR(rg) : rows0, before = rg && rg[2] ? inR([rg[2], rg[3]]) : null, by = function (h) { return M.fields.filter(function (f) { return f.h === h })[0] };
     var list = g.cards || auto(M), own = function () { if (!g.cards) g.cards = JSON.parse(JSON.stringify(list)); return g.cards }, redo = function () { S.scheduleSave(); board(host) }, flt = S.dashFlt, today = V.today();
     var num = function (f, v) { if (v === null || !isFinite(v)) return "–"; var fmt = f && f.src && f.src.numfmt || ""; if (fmt && fmt !== "general") return S.formatNumber(v, fmt); return v.toLocaleString(undefined, { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 2 }) };
     var calc = function (f, agg, rs) { if (agg === "count") return rs.length; var v = rs.map(function (r) { return r.v[f.i] }).filter(function (n) { return typeof n === "number" }); if (!v.length) return null; if (agg === "min") return SOmin(null, v); if (agg === "max") return SOmax(null, v); var s = v.reduce(function (a, b) { return a + b }, 0); return agg === "avg" ? s / v.length : s };

@@ -15,6 +15,11 @@
   /* first day of a time step and of the next one */
   function span(per, i) { var D = function (y, m) { return Math.round(Date.UTC(y, m, 1) / 864e5) }; return per === "year" ? [D(i, 0), D(i + 1, 0)] : per === "quarter" ? [D(Math.floor(i / 4), i % 4 * 3), D(Math.floor(i / 4), i % 4 * 3 + 3)] : per === "month" ? [D(Math.floor(i / 12), i % 12), D(Math.floor(i / 12), i % 12 + 1)] : per === "week" ? [i * 7 + 4, i * 7 + 11] : [i, i + 1] }
   V.autoPer = function (days) { var lo = SOmin(null, days), hi = SOmax(null, days), s = hi - lo; return s <= 31 ? "day" : s <= 190 ? "week" : s <= 1200 ? "month" : s <= 3700 ? "quarter" : "year" };
+  /* Notes typed under a table are not records: leave out the last rows that fill one column only. */
+  V.tidy = function (M) {
+    if (M.fields.length < 3) return M; var n = M.rows.length; while (n > 1) { var v = M.rows[n - 1].v, k = 0; M.fields.forEach(function (f) { if (v[f.i] !== "" && v[f.i] != null) k++ }); if (k > 1) break; n-- }
+    return n === M.rows.length || n < 2 ? M : Object.assign({}, M, { rows: M.rows.slice(0, n), left: M.rows.length - n });
+  };
   /* o: {cat, cols, agg ("" = every row), per, split, sort, top}; fields, not names */
   V.dataset = function (M, o, rows) {
     rows = rows || M.rows; var out = { cats: [], series: [], xs: [], groups: [], head: true, catCol: true, title: "", note: "", grouped: !!o.agg }, cat = o.cat, cols = o.cols.slice(), agg = o.agg, i;
@@ -72,16 +77,26 @@
     if (g.cat === undefined) { var many = M.rows.length > 12 && ch.length; g.cat = many ? ch[0].h : (M.title || M.fields[0] || {}).h; g.agg = many ? "sum" : ""; var auto = true }
     var cols = (g.cols || []).map(by).filter(function (f) { return f && nums.indexOf(f) >= 0 });
     if (!cols.length && nums.length) { var use = nums.filter(function (f) { return !/^\W*(lat|latitude|lng|lon|long|longitude)\b/i.test(f.h) }); if (use.length) nums = use; var best = nums.filter(function (f) { return /amount|cost|total|price|sales|revenue|value|salary|budget|score|marks/i.test(f.h) })[0] || nums[nums.length - 1]; cols = g.type === "scat3d" && nums.length > 1 ? nums.slice(0, 3) : V.alike(M, [best].concat(nums.filter(function (f) { return f !== best && !/%|percent|rate|ratio/i.test(f.h) }))).slice(0, 3); if (auto && g.agg === "sum" && /\bmag(nitude)?\b|\bdepth\b|temperature|altitude|elevation|humidity|pressure|\bage\b|rating|average|percent|%/i.test(cols[0].h)) g.agg = "avg"; cols.sort(function (a, b) { return a.i - b.i }) }
+    /* these need several columns: fill up what is missing, in sheet order */
+    var need = { bubble: 3, scat3d: 3, scatter: 2 }[g.type]; if (need && cols.length < need) { var more = nums.filter(function (f) { return cols.indexOf(f) < 0 }).slice(0, need - cols.length); cols = nums.filter(function (f) { return cols.indexOf(f) >= 0 || more.indexOf(f) >= 0 }) }
+    if (g.type === "candlestick" && !(g.cols && cols.length > 2)) { var ohlc = ["open", "high", "low", "close"].map(function (n) { return nums.filter(function (f) { return new RegExp("(^|[^a-z])" + n + "([^a-z]|$)", "i").test(f.h) })[0] }); cols = ohlc.every(Boolean) ? ohlc : [] }
     return { nums: nums, cat: g.cat === "" ? null : by(g.cat), cols: cols, split: by(g.split), by: by, cats: M.fields.filter(function (f) { return f.type !== "num" || f.serial }) };
   }
   var DEMO = [["Month", "Sales", "Cost", "Profit"], ["Jan", 120, 80, 40], ["Feb", 150, 90, 60], ["Mar", 90, 70, 20], ["Apr", 180, 100, 80], ["May", 210, 120, 90], ["Jun", 170, 110, 60]];
   function demoData() { return { cats: DEMO.slice(1).map(function (r) { return r[0] }), xs: [1, 2, 3, 4, 5, 6], groups: [], series: [1, 2, 3].map(function (c) { return { name: DEMO[0][c], vals: DEMO.slice(1).map(function (r) { return r[c] }) } }), head: true, catCol: true, title: "", note: "", demo: true } }
 
+  var LIM = { funnel: 12, radar: 16 };
+  /* a pie of many slices: the small ones become one slice */
+  function fold(d) {
+    var v = d.series[0].vals, n = d.cats.length, ord = v.map(function (_, i) { return i }).sort(function (a, b) { return (v[b] || 0) - (v[a] || 0) }), keep = {}, rest = []; if (n <= 10) return d;
+    ord.forEach(function (i, k) { if (k < 9) keep[i] = 1; else rest.push(i) }); rest = rest.filter(function (i) { return v[i] > 0 }); var ks = Object.keys(keep).map(Number), add = function (a, x) { return ks.map(function (i) { return a[i] }).concat(rest.length ? [x] : []) };
+    return Object.assign({}, d, { cats: add(d.cats, "Other (" + rest.length + ")"), xs: add(d.xs, 0), groups: add(d.groups, rest.reduce(function (a, i) { return a.concat(d.groups[i] || []) }, [])), series: [Object.assign({}, d.series[0], { vals: add(v, rest.reduce(function (a, i) { return a + v[i] }, 0)) })], span: null });
+  }
   var TG = /^(column|bar|line|area|combo|stacked)$/, FLAT = { bar3d: "column", line3d: "line", area3d: "area", pie3d: "pie", surf3d: "heatmap", scat3d: "bubble" };
   S.amVizLab = function (c) {
     if (inst) { inst.dead = true; cancelAnimationFrame(inst.raf) } inst = {}; if (ro) ro.disconnect();
     var full = document.fullscreenElement && c.contains(document.fullscreenElement); if (full) { var kept = c.querySelector(".vc"); }
-    var M = V.model(), g = V.cfg("chart"); if (!g.type) g.type = "column"; if (sheetN !== S.workbook.active) { sheetN = S.workbook.active; Z.home() }
+    var M = V.tidy(V.model()), g = V.cfg("chart"); if (!g.type) g.type = "column"; if (sheetN !== S.workbook.active) { sheetN = S.workbook.active; Z.home() }
     var P = pickDefaults(M, g), noData = !P.nums.length && !M.rows.length, d3 = is3(g.type), again = function () { S.scheduleSave(); S.amVizLab(c) }, set = function (k) { return function (v) { g[k] = v; again() } };
     var oldTop = (c.querySelector(".vc-side") || {}).scrollTop || 0;
     ["wire", "smoothSurf", "clip", "log", "auto", "lab"].forEach(function (k) { if (g[k] !== undefined) VZ[k] = g[k]; else VZ[k] = k === "smoothSurf" }); VZ.trend = !!g.trend; VZ.pal = g.pal || "office"; VZ.title = ""; VZ.mode = g.type;
@@ -93,11 +108,17 @@
       return V.dataset(M, { cat: P.cat, cols: cols, agg: agg, per: g.per, split: agg && P.split && P.split !== P.cat && !ONE.test(g.type) ? P.split : null, sort: g.sort, top: +g.top || 0 });
     }
     function err(t) { stage.textContent = ""; stage.appendChild(el("p", { class: "vc-err", text: t })) }
-    function draw() {
-      stage.textContent = ""; msg = []; var W = Math.max(280, stage.clientWidth), H = Math.max(240, stage.clientHeight);
+    function draw(again2) {
+      head();
+      stage.textContent = ""; msg = []; lw = stage.clientWidth; lh = stage.clientHeight; var W = Math.max(280, lw), H = Math.max(240, lh);
       try {
         if (g.type === "math3d") { stage3(Z.math(VZ.fn, VZ.span)); msg.push("This surface comes from the formula, not from the sheet."); return note() }
-        d = build(); if (!d.series.length || !d.cats.length) return err("Tick at least one number column on the right.");
+        d = build(); if (!d.series.length || !d.cats.length) return err(g.type === "candlestick" ? "A candle chart needs four number columns: open, high, low and close. Tick them under Open, high, low, close." : "Tick at least one number column on the right.");
+        if (g.type === "bubble" && d.series.length < 3) return err("A bubble chart needs three number columns: X, Y and size. This sheet has " + P.nums.length + ".");
+        full = d; if (/^(pie|doughnut|pie3d)$/.test(g.type) && !/^(avg|min|max)$/.test(g.agg || "")) { d = fold(d); if (d !== full) msg.push("The smallest " + (full.cats.length - 9) + " are together in one slice.") }
+        if (LIM[g.type] && d.cats.length > LIM[g.type]) msg.push("Showing the first " + LIM[g.type] + " of " + d.cats.length + ".");
+        if (g.type === "slope" && d.cats.length > 2) msg.push("Compares the first and the last only.");
+        if (g.type === "combo" && d.series.length === 1) msg.push("Tick a second column to add the line."); if (g.type === "stacked" && d.series.length === 1) msg.push("Tick more columns, or choose Split by, to see the parts.");
         var ser = d.series;
         if (d3) {
           var sel = ser.map(function (s) { return { name: s.name, vals: s.vals } }), p2 = pal; d.catName = P.cat ? P.cat.h : "Row"; if ((VZ.clip || VZ.log) && g.type !== "pie3d") { var x = Z.xform(sel); sel = x.sel; if (x.note) msg.push(x.note) }
@@ -114,7 +135,15 @@
           if (g.type === "combo" && g.sec && ser.length > 1) { o.ser = o.ser || {}; o.ser[ser.length - 1] = { t: "line", ax: 2 }; msg.push(ser[ser.length - 1].name + " uses the axis on the right.") }
           var k0 = W > 1100 ? 1.35 : W > 620 ? 1.2 : 1, w1 = Math.round(W / k0), h1 = Math.round(H / k0), svg = Z.svg(s, dd, w1, h1); svg.style.width = W + "px"; svg.style.height = H + "px"; stage.appendChild(svg); if (!g.title && dd.series.length === 1 && !/^(gauge|multiples|histogram|waterfall|funnel|treemap|pareto|box|sunburst)$/.test(g.type)) stage.setAttribute("aria-label", dd.series[0].name);
           S.chLive({ shown: inst.shown }, svg, s, dd); inst.shown = true;
-          if (!/^(scatter|bubble|histogram|box|gauge|candlestick)$/.test(g.type)) { svg.style.cursor = "pointer"; svg.addEventListener("click", function (e) { var i = V.hit(svg, e, dd); if (i < 0 || !d.groups[i] || !d.groups[i].length) return; if (d.groups[i].length === 1 && !d.grouped) V.openRow(d.groups[i][0].r, again); else V.listRows((P.cat ? P.cat.h + ": " : "") + d.cats[i], M, d.groups[i], again) }) }
+          /* a point is one record; a histogram bar is the records in its range */
+          if (/^(scatter|bubble|histogram)$/.test(g.type)) { svg.style.cursor = "default"; svg.addEventListener("click", function (e) {
+            var n = e.target.closest && e.target.closest("[data-tip]"); if (!n) return; var all = [].slice.call(svg.querySelectorAll("[data-tip]")), k = all.indexOf(n), v0 = d.series[0].vals;
+            if (g.type === "histogram") { var ok = v0.filter(function (v) { return v !== null }), lo = SOmin(null, ok), w = (SOmax(null, ok) - lo) / all.length || 1, rs = d.groups.filter(function (_, i) { return v0[i] !== null && Math.min(all.length - 1, Math.floor((v0[i] - lo) / w)) === k }).map(function (x) { return x[0] }); if (rs.length) V.listRows(n.getAttribute("data-tip").split(": ")[0], M, rs, again); return }
+            var at2 = []; if (g.type === "bubble") d.cats.forEach(function (_, i) { if (d.series.slice(0, 3).every(function (s) { return s.vals[i] !== null })) at2.push(i) }); else dd.series.forEach(function (s) { s.vals.forEach(function (v, i) { if (v !== null && dd.xs[i] !== null) at2.push(i) }) });
+            if (at2.length === all.length && d.groups[at2[k]]) V.openRow(d.groups[at2[k]][0].r, again);
+          }) }
+          if (!/^(scatter|bubble|histogram|box|gauge)$/.test(g.type)) { svg.style.cursor = "pointer"; svg.addEventListener("click", function (e) { openGroup(V.hit(svg, e, dd)) }) }
+          var openGroup = function (i) { if (i < 0 || !d.groups[i] || !d.groups[i].length) return; if (d.groups[i].length === 1 && !d.grouped) V.openRow(d.groups[i][0].r, again); else V.listRows((P.cat ? P.cat.h + ": " : "") + d.cats[i], M, d.groups[i], again) }; inst.openGroup = openGroup;
           if (d.grouped && dd.series.length === 1 && dd.cats.length > 1 && g.type !== "gauge") { var vv = dd.series[0].vals, sm2 = 0, hiK = -1, loK = -1; vv.forEach(function (v, k) { if (v === null) return; sm2 += v; if (hiK < 0 || v > vv[hiK]) hiK = k; if (loK < 0 || v < vv[loK]) loK = k }); if (hiK >= 0 && vv[hiK] !== vv[loK]) { var nf = function (v) { return v.toLocaleString(undefined, { maximumFractionDigits: 2 }) }, pc = (g.agg === "sum" || g.agg === "count" || !P.nums.length) && !dd.series[0].vals.some(function (v) { return v < 0 }) && !g.top ? ", " + Math.round(vv[hiK] / sm2 * 100) + "% of all" : ""; msg.push("Highest: " + dd.cats[hiK] + " (" + nf(vv[hiK]) + pc + "). Lowest: " + dd.cats[loK] + " (" + nf(vv[loK]) + ").") } }
           if (/^(column|bar|line|area|combo|stacked|lollipop)$/.test(g.type) && ser.length > 1 && !(g.type === "combo" && g.sec)) {
             var tops = ser.map(function (q) { return SOmax(null, q.vals.map(function (v) { return Math.abs(v || 0) })) }), mx = SOmax(null, tops), sm = ser.filter(function (_, k) { return tops[k] > 0 && mx / tops[k] > 15 });
@@ -122,16 +151,20 @@
           }
         }
       } catch (x2) { err(x2 && x2.message || "This chart could not be drawn.") }
-      note();
+      note(); if (again2 !== 1 && !d3 && (Math.abs(stage.clientWidth - lw) > 2 || Math.abs(stage.clientHeight - lh) > 2)) draw(1); /* the title or the line below took another row */
     }
-    var warn;
-    function stage3(scene) { var tip = el("div", { class: "vc-tip" }); inst.scene = scene; Z.stage(stage, scene, tip, inst) }
+    var warn, lw = 0, lh = 0, full = null;
+    function stage3(scene) { var tip = el("div", { class: "vc-tip" }); inst.scene = scene; Z.stage(stage, scene, tip, inst); if (g.type === "math3d") return;
+      var cv = stage.querySelector("canvas"), at = null; cv.addEventListener("pointerdown", function (e) { at = [e.clientX, e.clientY] }); cv.addEventListener("click", function (e) {
+        if (!at || Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 4) return; var r = cv.getBoundingClientRect(), t = inst.at(e.clientX - r.left, e.clientY - r.top), i = g.type === "scat3d" ? -1 : V.tipHit(t, d); if (i < 0 || !d.groups[i] || !d.groups[i].length) return;
+        if (d.groups[i].length === 1 && !d.grouped) V.openRow(d.groups[i][0].r, again); else V.listRows((P.cat ? P.cat.h + ": " : "") + d.cats[i], M, d.groups[i], again);
+      }) }
     function head() {
       var h = c.querySelector(".vc-h"); if (!h) return; if (noData || g.type === "math3d") return h.textContent = noData && g.type !== "math3d" ? "Example chart" : "z = " + VZ.fn; if (g.title && !d3) return h.textContent = S.workbook.active;
       if (!d || !d.series.length) return; var a = AGG.filter(function (x) { return x[0] === (P.nums.length ? g.agg : "count") })[0], n = d.series.map(function (s) { return s.split ? s.f.h : s.name }).filter(function (x, i, q) { return q.indexOf(x) === i });
       h.textContent = (d.grouped ? a[0] === "count" ? "Number of records" : a[1] + " " + n.join(", ") : n.join(", ")) + (P.cat && !/^(histogram|box|scatter|bubble|gauge)$/.test(g.type) ? " by " + P.cat.h : "") + (d.series[0].split ? " and " + P.split.h : "");
     }
-    function note() { head(); if (d && d.note) msg.push(d.note); foot.textContent = (g.type === "math3d" ? "" : noData ? "Example numbers. Type a heading row and some numbers in the sheet to see your own. " : (d && d.grouped && g.type !== "gauge" ? M.rows.length + " records in " + d.cats.length + " groups. " : M.rows.length + " records. ")) + msg.join(" ") + (d3 ? " Drag to turn, scroll to zoom, double-click to reset." : "") }
+    function note() { head(); if (d && d.note) msg.push(d.note); foot.textContent = (g.type === "math3d" ? "" : noData ? "Example numbers. Type a heading row and some numbers in the sheet to see your own. " : (d && d.grouped && g.type !== "gauge" ? M.rows.length + " records in " + d.cats.length + (d.cats.length === 1 ? " group. " : " groups. ") : M.rows.length + " records. ")) + msg.join(" ") + (d3 ? " Drag to turn, scroll to zoom, double-click to reset." : "") }
     /* options */
     var sec = function (t, kids) { return el("section", {}, [el("h4", { text: t })].concat(kids)) }, row = function (t, node) { return el("label", { class: "vc-row" }, [el("span", { text: t }), node]) };
     var tick = function (k, t, dflt) { var i = el("input", { type: "checkbox" }); i.checked = g[k] === undefined ? !!dflt : !!g[k]; i.onchange = function () { g[k] = i.checked; again() }; return el("label", { class: "vc-tick" }, [i, t]) };
@@ -180,12 +213,31 @@
     }
     if (!d3 && !noData) bar.appendChild(V.btn("Numbers", "", function () { table() }, "Show the numbers behind this chart"));
     bar.appendChild(V.btn("Export", "", function (b) { V.menu(b, [{ text: "Picture (PNG)", fn: function () { png(function (x) { if (x) Z.download(x, name + ".png") }) } }, d3 ? null : { text: "Vector picture (SVG)", fn: function () { var s = stage.querySelector("svg"); if (s) Z.download(new Blob([new XMLSerializer().serializeToString(s)], { type: "image/svg+xml" }), name + ".svg") } }, { text: "Copy picture", fn: function () { png(function (x) { try { navigator.clipboard.write([new ClipboardItem({ "image/png": x })]).then(function () { V.toast("Picture copied.") }, function () { V.toast("Copying pictures is blocked here. Use PNG.", "error") }) } catch (e) { V.toast("Copying pictures is blocked here. Use PNG.", "error") } }) } }].filter(Boolean)) }));
-    if (S.viewContainers.graphing.requestFullscreen || S.viewContainers.graphing.webkitRequestFullscreen) bar.appendChild(V.btn("Full screen", "", function () { root.classList.toggle("big"); setTimeout(draw, 30) }, "Use the whole window (Esc to leave)"));
+    if (S.viewContainers.graphing.requestFullscreen || S.viewContainers.graphing.webkitRequestFullscreen) bar.appendChild(V.btn("Full screen", "", function () { root.classList.toggle("big"); setTimeout(function () { draw() }, 30) }, "Use the whole window (Esc to leave)"));
     if (g.type !== "math3d" && !noData) bar.appendChild(V.btn("Put on sheet", "primary", put, d3 ? "Add a flat version of this chart to the workbook" : "Add this chart to the workbook. It follows the data."));
     function table() {
       var t = '<table class="vc-tab"><thead><tr><th>' + esc(P.cat ? P.cat.h : "Row") + "</th>" + d.series.map(function (s) { return "<th>" + esc(s.name) + "</th>" }).join("") + "</tr></thead><tbody>" + d.cats.map(function (x, i) { return "<tr><th>" + esc(x) + "</th>" + d.series.map(function (s) { return "<td>" + (s.vals[i] === null || s.vals[i] === undefined ? "" : esc(s.vals[i].toLocaleString(undefined, { maximumFractionDigits: 2 }))) + "</td>" }).join("") + "</tr>" }).join("") + "</tbody></table>", b = el("div", {}); b.innerHTML = t;
       V.dialog("Numbers behind this chart", b, [{ text: "Export CSV", fn: function () { var q = function (x) { return '"' + String(x == null ? "" : x).replace(/"/g, '""') + '"' }; V.download("\uFEFF" + [[P.cat ? P.cat.h : "Row"].concat(d.series.map(function (s) { return s.name }))].concat(d.cats.map(function (x, i) { return [x].concat(d.series.map(function (s) { return s.vals[i] })) })).map(function (r) { return r.map(q).join(",") }).join("\r\n"), name + ".csv", "text/csv"); return false } }, { text: "Close", cls: "primary", fn: function () { } }], true);
     }
+    /* for the AI cursor and the MCP tools: every mark with the point to click, and what the chart shows */
+    V.chartNow = {
+      stage: stage,
+      marks: function () {
+        var r = stage.getBoundingClientRect(), out = []; if (g.type === "math3d") return out; if (r.top < 0 || r.bottom > innerHeight) { stage.scrollIntoView({ block: "nearest" }); r = stage.getBoundingClientRect() }
+        if (d3) { var cv = stage.querySelector("canvas"), sp = cv && inst.spots ? inst.spots() : {}, q = cv ? cv.getBoundingClientRect() : r; Object.keys(sp).forEach(function (t) { out.push({ t: t, x: q.left + sp[t][0], y: q.top + sp[t][1] }) }); return out }
+        [].forEach.call(stage.querySelectorAll("svg [data-tip]"), function (n) {
+          var b = n.getBoundingClientRect(), on = function (x, y) { return document.elementFromPoint(x, y) === n }, x = b.left + b.width / 2, y = b.top + b.height / 2, i, j, ok = on(x, y);
+          for (i = 1; i < 8 && !ok; i++) for (j = 1; j < 8 && !ok; j++) if (on(b.left + b.width * i / 8, b.top + b.height * j / 8)) { ok = true; x = b.left + b.width * i / 8; y = b.top + b.height * j / 8 }
+          out.push({ t: n.getAttribute("data-tip"), x: x, y: y, hidden: !ok });
+        }); return out;
+      },
+      find: function (w) {
+        var l = V.chartNow.marks(), low = String(w).trim().toLowerCase(), full = l.filter(function (m) { return m.t.toLowerCase() === low }); if (full.length) return full[0];
+        var k = d ? d.cats.map(function (c) { return c.toLowerCase() }).indexOf(low) : -1, hit = k >= 0 ? l.filter(function (m) { return V.tipHit(m.t, d) === k }) : []; if (!hit.length) hit = l.filter(function (m) { return m.t.toLowerCase().indexOf(low) >= 0 }); return hit.filter(function (m) { return !m.hidden })[0] || hit[0] || null;
+      },
+      info: function () { var h = c.querySelector(".vc-h"), er = stage.querySelector(".vc-err"); return { type: g.type, title: h ? h.textContent : "", note: foot.textContent.trim(), problem: er ? er.textContent : undefined, columns: M.fields.map(function (f) { return f.h }), number_columns: P.nums.map(function (f) { return f.h }), using: { group_by: P.cat ? P.cat.h : "", numbers: P.cols.map(function (f) { return f.h }), show: P.nums.length ? g.agg || "each_row" : "count", split_by: P.split ? P.split.h : "" }, data: d && g.type !== "math3d" ? [[P.cat ? P.cat.h : "Row"].concat(d.series.map(function (s) { return s.name }))].concat(d.cats.slice(0, 200).map(function (x, i) { return [x].concat(d.series.map(function (s) { return s.vals[i] })) })) : undefined } },
+      put: put, view: function (o) { if (!d3) return false; if (o.tilt !== undefined) VZ.rx = o.tilt * Math.PI / 180; if (o.turn !== undefined) VZ.ry = o.turn * Math.PI / 180; if (o.zoom !== undefined) VZ.zoom = Math.max(.4, Math.min(3, o.zoom / 100)); inst.draw(); return true }
+    };
     /* a sheet with live formulas and the chart next to them */
     function put() {
       var src = S.workbook.active, q = "'" + src.replace(/'/g, "''") + "'!", first = M.rows[0].r + 1, last = M.rows[M.rows.length - 1].r + 1, rg = function (f) { var L = E.colName(f.col); return q + "$" + L + "$" + first + ":$" + L + "$" + last }, live = true, FN = { sum: "SUMIFS", avg: "AVERAGEIFS", min: "MINIFS", max: "MAXIFS" }, odd = function (t) { return /^[<>=(]|[*?~"]/.test(t) || t === "" };
@@ -208,8 +260,8 @@
     }
     var root = el("div", { class: "vc" + (c.querySelector(".vc.big") ? " big" : "") }, [el("div", { class: "vc-main" }, [bar, stage, foot]), side]);
     c.textContent = ""; c.style.padding = "0"; c.appendChild(root); side.scrollTop = oldTop; draw();
-    var lw = stage.clientWidth, lh = stage.clientHeight; if (window.ResizeObserver && !d3) { ro = new ResizeObserver(function () { if (!stage.isConnected) return ro.disconnect(); if (Math.abs(stage.clientWidth - lw) < 3 && Math.abs(stage.clientHeight - lh) < 3) return; lw = stage.clientWidth; lh = stage.clientHeight; requestAnimationFrame(draw) }); ro.observe(stage) }
-    S.viewKey = function (e) { if (S.currentView === "graphing" && e.key === "Escape" && root.classList.contains("big")) { root.classList.remove("big"); setTimeout(draw, 30); return true } if (S.currentView === "database" && S.viewKeyTable) return S.viewKeyTable(e) };
+    if (window.ResizeObserver && !d3) { ro = new ResizeObserver(function () { if (!stage.isConnected) return ro.disconnect(); if (Math.abs(stage.clientWidth - lw) < 3 && Math.abs(stage.clientHeight - lh) < 3) return; requestAnimationFrame(function () { if (stage.isConnected) draw() }) }); ro.observe(stage) }
+    S.viewKey = function (e) { if (S.currentView === "graphing" && e.key === "Escape" && root.classList.contains("big")) { root.classList.remove("big"); setTimeout(function () { draw() }, 30); return true } if (S.currentView === "database" && S.viewKeyTable) return S.viewKeyTable(e) };
   };
   new MutationObserver(function () { if (S.currentView === "graphing") S.amVizLab(S.viewContainers.graphing) }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 })(window.__AmiyoCtx);
