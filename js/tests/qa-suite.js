@@ -712,6 +712,7 @@
     // 28. In-Cell Interactive Widgets (Checkbox & Stars)
     test("QA-28", "In-Cell Checkbox & Star Rating Widgets", function () {
       C.select("AY1");
+      C.scroller.scrollTop = 0; C.vgRefreshGeom(); C.vgUpdate(); /* only rows in view are painted, and the scroll event comes a frame later */
       A.widgets.setCheckbox(["AY1"]);
       assert(A.value("AY1") === false || A.raw("AY1") === "FALSE", "Initial checkbox state expected FALSE");
       var chkBtn = C._tdMap["AY1"] && C._tdMap["AY1"].querySelector(".am-cell-chk");
