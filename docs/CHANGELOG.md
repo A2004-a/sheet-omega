@@ -4,7 +4,12 @@ What changed in each version of Sheet Omega, newest first.
 
 ## Not released yet
 
-- **AI control has 40 tools instead of 33.** New: charts can be listed, changed, moved and deleted; filters; input rules such as dropdown lists; colour rules; pivot tables; SQL questions; notes on cells. Cells can be merged too.
+- **The AI cursor is about three times faster.** Fixed waits are gone: it goes on as soon as the page is still. It keeps its speed when Sheet Omega is behind another window. The usual speed is now “Very fast”; you can change it under AI control.
+- **The AI cursor can do everything a mouse can**: press, move and let go, drag along a path, drag to cells far down the sheet, hold, triple and middle click, scroll to a place, and turn the wheel over a chart. It can aim at “column C”, “row 5”, a range or any words on screen, and it tells where it is.
+- **Many actions in one call**: `cursor_sequence` clicks, types, drags and presses keys in a row and stops at the first problem.
+- **Fixed in the AI cursor**: in a sheet scrolled sideways it could click a row number instead of the cell; it could click a cell behind an open window; quick drags lost small bars in the timeline; copy and paste did nothing. It has a clipboard of its own and never reads yours.
+- **Escape closes the right-click menu.**
+- **AI control has 41 tools instead of 33.** New: charts can be listed, changed, moved and deleted; filters; input rules such as dropdown lists; colour rules; pivot tables; SQL questions; notes on cells. Cells can be merged too.
 - **AI control reads and writes better**: ranges such as `Sales!B2:C9` and `2:5`, plain numbers without currency signs, one formula for a whole range, and CSV export of any sheet. The steps of a long run are checked before the first one starts.
 - **Fixed in AI control**: adding several rows took several undo steps; the right-click menu could not be seen; a search for “pivot” found no command; windows were all called “Dialog”; a blocked list was not reported.
 - **Names for screen readers**: every button and field with an id now has a readable name, and the Undo button says how many steps are left.
