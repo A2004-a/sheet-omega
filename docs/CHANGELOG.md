@@ -4,6 +4,12 @@ What changed in each version of Sheet Omega, newest first.
 
 ## Not released yet
 
+- **Pictures, shapes and text boxes** on the sheet (Insert). Paste or drop a picture, pick from 13 shapes, write in them, move, resize, copy and recolour. They are saved in Excel files and read back from them.
+- **The slicer now works on plain data.** Before, it lit up a button but hid nothing. A small window asks which columns to use, each value shows its row count, long lists have a search, and the slicer keeps up when rows are added or moved.
+- **All notes**: one list with search, jump and delete for every note in the workbook.
+- **Better first choices**: the pivot table starts with a column worth grouping, charts leave out columns that hold only words, the 16 charts add up repeated names and let you choose the columns, and the dashboard leads with the amount instead of adding up unit prices.
+- **Tables and templates can go on the current sheet**, at the selected cell, without touching existing data. Template search understands several words, small typing mistakes and more everyday words.
+- **More symbols** in seven groups, or any character by its code. The developer self-test is gone from the More tools window.
 - **The AI cursor is about three times faster.** Fixed waits are gone: it goes on as soon as the page is still. It keeps its speed when Sheet Omega is behind another window. The usual speed is now “Very fast”; you can change it under AI control.
 - **The AI cursor can do everything a mouse can**: press, move and let go, drag along a path, drag to cells far down the sheet, hold, triple and middle click, scroll to a place, and turn the wheel over a chart. It can aim at “column C”, “row 5”, a range or any words on screen, and it tells where it is.
 - **Many actions in one call**: `cursor_sequence` clicks, types, drags and presses keys in a row and stops at the first problem.

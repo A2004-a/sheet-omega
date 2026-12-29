@@ -186,13 +186,13 @@
       
       <div class="ribbon-shelf" id="shelfInsert">
         <div class="ribbon-group" title="Tables & Pivot">
-          <button type="button" class="tb-btn wide" id="btnAmiyoTablesModal" style="background:linear-gradient(135deg, var(--teal), #10B981);color:#ffffff;font-weight:700;border:none;" title="Open 250+ Professional Spreadsheet Tables Catalog">📊 250+ Tables</button>
+          <button type="button" class="tb-btn wide" id="btnAmiyoTablesModal" style="background:linear-gradient(135deg, var(--teal), #10B981);color:#ffffff;font-weight:700;border:none;" title="Ready-made tables: pick one and fill it in">📊 250+ Tables</button>
           <button type="button" class="tb-btn wide" id="btnPivot">◫ Pivot Table</button>
-          <button type="button" class="tb-btn wide" id="btnTemplates" style="background:linear-gradient(135deg, #6366F1, #8B5CF6);color:#ffffff;font-weight:700;border:none;" title="Open 300+ Amiyo Cursor Spreadsheet Templates Catalog">✨ 300+ Templates</button>
+          <button type="button" class="tb-btn wide" id="btnTemplates" style="background:linear-gradient(135deg, #6366F1, #8B5CF6);color:#ffffff;font-weight:700;border:none;" title="Ready-made templates with formulas and totals">✨ 300+ Templates</button>
           <span class="ribbon-group-label">Tables</span>
         </div>
         <div class="ribbon-group" title="Charts & Visualizations">
-          <button type="button" class="tb-btn wide" id="btnVisualizations15Modal" style="background:linear-gradient(135deg, #EC4899, #F43F5E);color:#ffffff;font-weight:700;border:none;" title="Open 15+ Specialized Visualizations Suite">✨ 15+ Visualizations</button>
+          <button type="button" class="tb-btn wide" id="btnVisualizations15Modal" style="background:linear-gradient(135deg, #EC4899, #F43F5E);color:#ffffff;font-weight:700;border:none;" title="See this sheet in 16 different charts">✨ 15+ Visualizations</button>
           <button type="button" class="tb-btn wide" id="btnChartModal">📊 Quick Chart</button>
           <button type="button" class="tb-btn wide" id="btnDashboard">📈 Dashboard Studio</button>
           <span class="ribbon-group-label">Visualizations</span>
@@ -345,7 +345,7 @@
         <div class="ribbon-group" title="Autonomous Controls">
           <button type="button" class="tb-btn wide" id="btnAmiyoCursorDemo" style="border:1.5px solid var(--amber);color:var(--amber-deep);font-weight:700;" title="Amiyo Autonomous Human Cursor Demo">🤖 Amiyo Cursor</button>
           <button type="button" class="tb-btn wide" id="btnAmiyoMultiStepModal" title="Small jobs that work on your own columns">Ready tasks</button>
-          <button type="button" class="tb-btn wide" id="btnAmiyoTemplatesRibbon" style="background:linear-gradient(135deg, #EC4899, #F43F5E);color:#ffffff;font-weight:700;border:none;" title="Open 300+ Amiyo Cursor Spreadsheet Templates Catalog">✨ 300+ Templates</button>
+          <button type="button" class="tb-btn wide" id="btnAmiyoTemplatesRibbon" style="background:linear-gradient(135deg, #EC4899, #F43F5E);color:#ffffff;font-weight:700;border:none;" title="Ready-made templates with formulas and totals">✨ 300+ Templates</button>
           <button type="button" class="tb-btn wide" id="btnAmiyoDashboardGen" style="background:linear-gradient(135deg, #10B981, #059669);color:#FFFFFF;font-weight:700;border:none;" title="Generate Pass/Fail Analytics Dashboard">📊 Pass/Fail Dashboard</button>
           <span class="ribbon-group-label">Agent Runner</span>
         </div>
@@ -769,8 +769,8 @@
         <button type="button" class="modal-close" id="btnCommentModalClose">×</button>
       </div>
       <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
-        <div style="font-size:11px;color:var(--text-muted);">Attaching note to cell <b id="commentTargetCell">A1</b>:</div>
-        <textarea id="commentTextInput" rows="4" style="width:100%;border:1px solid var(--line);border-radius:6px;padding:8px;font-family:inherit;font-size:12px;background:var(--cream);color:var(--text);" placeholder="Type cell comment or audit note..." maxlength="2000"></textarea>
+        <div style="font-size:11px;color:var(--text-muted);">Note on cell <b id="commentTargetCell">A1</b>:</div>
+        <textarea id="commentTextInput" rows="4" style="width:100%;border:1px solid var(--line);border-radius:6px;padding:8px;font-family:inherit;font-size:12px;background:var(--cream);color:var(--text);" placeholder="Write your note" maxlength="2000"></textarea>
         <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);"><span>Ctrl+Enter = save · Esc = cancel</span><span id="commentCharCount">0 / 2000</span></div>
       </div>
       <div class="modal-footer" style="display:flex;justify-content:space-between;">
@@ -1457,8 +1457,8 @@
         <div style="display:flex;align-items:center;gap:10px;">
           <span style="font-size:24px;">✨</span>
           <div>
-            <div style="font-family:Fraunces,serif;font-weight:700;font-size:19px;color:#FFFFFF;">Amiyo 15+ Specialized Visualizations Suite</div>
-            <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:#CBD5E1;">Autonomous multi-dimensional charting, statistical distributions, and analytics dashboard</div>
+            <div style="font-family:Fraunces,serif;font-weight:700;font-size:19px;color:#FFFFFF;">Charts of this sheet</div>
+            <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:#CBD5E1;">Sixteen charts made from your data. Choose what to compare, then add any of them to the sheet.</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
@@ -1724,6 +1724,7 @@
 <script defer src="js/cosmos/cosmos-panel.js"></script>
 <script defer src="js/features/power-tools.js"></script>
 <script defer src="js/features/table-studio.js"></script>
+<script defer src="js/features/insert-plus.js"></script>
 <script defer src="js/features/grid-plus.js"></script>
 <script defer src="js/features/xlsx-rules.js"></script>
 <script defer src="js/features/views-core.js"></script>

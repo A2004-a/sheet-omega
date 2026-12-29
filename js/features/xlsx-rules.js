@@ -101,7 +101,7 @@
     parts[rf] = parts[rf] ? parts[rf].replace("</Relationships>", rel + "</Relationships>") : head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rel + "</Relationships>";
     return '<legacyDrawing r:id="rIdN2"/>';
   }
-  function notesTypes(parts) { var l = Object.keys(parts).filter(function (p) { return /^xl\/comments\d+\.xml$/.test(p) }); return l.length ? '<Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/>' + l.map(function (p) { return '<Override PartName="/' + p + '" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/>' }).join("") : "" }
+  function notesTypes(parts) { var l = Object.keys(parts).filter(function (p) { return /^xl\/comments\d+\.xml$/.test(p) }); return Object.keys(parts).reduce(function (o, p) { var m = /^xl\/media\/.+\.(png|jpeg|gif)$/.exec(p); if (m && o.indexOf('"' + m[1] + '"') < 0) o += '<Default Extension="' + m[1] + '" ContentType="image/' + m[1] + '"/>'; return o }, "") + (l.length ? '<Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/>' + l.map(function (p) { return '<Override PartName="/' + p + '" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/>' }).join("") : "") }
   function notesIn(ws, sh) {
     Object.keys(ws).forEach(function (id) {
       var l = id.charAt(0) !== "!" && ws[id] && ws[id].c; if (!Array.isArray(l) || !l.length) return;
@@ -129,15 +129,16 @@
     rels(part).filter(function (r) { return /\/drawing$/.test(r.type) }).forEach(function (d) {
       var dx = xml(d.part), dr = rels(d.part);
       ["twoCellAnchor", "oneCellAnchor", "absoluteAnchor"].forEach(function (k) { all(dx, k).forEach(function (an) {
-        var g = all(an, "chart")[0]; if (!g) return; var id = g.getAttribute("r:id") || g.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id"), rel = dr.filter(function (r) { return r.id === id })[0], cx = rel && xml(rel.part), plot = all(cx, "plotArea")[0];
+        var g = all(an, "chart")[0]; if (!g) { if (S.objectIn) S.objectIn(an, dr, wb, sh, { all: all, kid: kid, pos: pos, num: num, LEFT: LEFT, TOP: TOP, EMU: EMU }); return } var id = g.getAttribute("r:id") || g.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id"), rel = dr.filter(function (r) { return r.id === id })[0], cx = rel && xml(rel.part), plot = all(cx, "plotArea")[0];
         var groups = plot ? Array.prototype.filter.call(plot.childNodes, function (n) { return /Chart$/.test(n.localName || "") }) : [], first = groups[0], type = first && KIND[first.localName]; if (!type) { lost++; return }
         if (/^bar/.test(first.localName) && val(first, "barDir") === "bar") type = "bar"; if (type === "column" && groups.some(function (x) { return /^line/.test(x.localName) })) type = "combo";
         var ser = [].concat.apply([], groups.map(function (x) { return all(x, "ser") })), boxes = [], bad = !ser.length, head = false, flat = 0, tall = 0;
         ser.forEach(function (s) { ["tx", "cat", "val", "xVal", "yVal", "bubbleSize"].forEach(function (n) { var e = kid(s, n), f = e && all(e, "f")[0]; if (!f) { if (n === "val" && !kid(s, "yVal")) bad = true; return } var q = ref(f.textContent); if (!q) { bad = true; return } q.k = n; boxes.push(q); if (n === "tx") head = true; if (n === "val" || n === "yVal") { if (q.r1 === q.r2 && q.c1 !== q.c2) flat++; if (q.c1 === q.c2) tall++ } }) });
         if (bad || flat && tall) { lost++; return }
         var b = { c1: 1e9, c2: -1, r1: 1e9, r2: -1 }; boxes.forEach(function (q) { b.c1 = Math.min(b.c1, q.c1); b.c2 = Math.max(b.c2, q.c2); b.r1 = Math.min(b.r1, q.r1); b.r2 = Math.max(b.r2, q.r2) });
-        /* a chart that leaves out a column in the middle would show the wrong numbers here */
-        for (var i = flat ? b.r1 : b.c1; i <= (flat ? b.r2 : b.c2); i++) if (!boxes.some(function (q) { return flat ? q.r1 <= i && q.r2 >= i : q.c1 <= i && q.c2 >= i })) { lost++; return }
+        /* a chart that leaves out a column in the middle would show the wrong numbers here, unless that column holds only words */
+        var words = function (i) { if (flat) return false; for (var r = b.r1 + (head ? 1 : 0); r <= b.r2; r++) { var c = sh.cells[E.cellId(i, r)], v = c && String(c.raw == null ? "" : c.raw).trim(); if (v && (v.charAt(0) === "=" || !isNaN(+v.replace(/[,₹$€£%\s]/g, "")))) return false } return true };
+        for (var i = flat ? b.r1 : b.c1; i <= (flat ? b.r2 : b.c2); i++) if (!boxes.some(function (q) { return flat ? q.r1 <= i && q.r2 >= i : q.c1 <= i && q.c2 >= i }) && !words(i)) { lost++; return }
         var from = kid(an, "from"), to = kid(an, "to"), ext = kid(an, "ext"), at = kid(an, "pos"), x = from ? pos(sh.colWidths, 100, num(from, "col"), num(from, "colOff")) : at ? +at.getAttribute("x") / EMU : 74, y = from ? pos(sh.rowHeights, 26, num(from, "row"), num(from, "rowOff")) : at ? +at.getAttribute("y") / EMU : 34;
         var w = to ? pos(sh.colWidths, 100, num(to, "col"), num(to, "colOff")) - x : ext ? +ext.getAttribute("cx") / EMU : 480, h = to ? pos(sh.rowHeights, 26, num(to, "row"), num(to, "rowOff")) - y : ext ? +ext.getAttribute("cy") / EMU : 320, grp = val(first, "grouping"), opt = {}, C = kid(cx.documentElement, "chart");
         if (grp === "percentStacked") opt.pct = true; var ax = Array.prototype.filter.call(plot.childNodes, function (n) { return /^(cat|val|date)Ax$/.test(n.localName || "") }), T = function (a) { return text(kid(a, "title")) }; if (T(ax[0])) opt.xT = T(ax[0]); if (T(ax[1])) opt.yT = T(ax[1]); if (ax[1] && !kid(ax[1], "majorGridlines")) opt.grid = false;
@@ -217,5 +218,5 @@
     if (m) { var o = m[1].replace(/""/g, '"').replace(/^=/, ""); return /^"?COMPUTED_VALUE"?$/.test(o) ? null : o }
     return split(f).map(function (p, i) { return i % 2 ? p : p.replace(/_xlfn\.|_xlws\.|_xlpm\./g, "") }).join("").replace(/\b(?:ANCHORARRAY)\(([^()]+)\)/g, "$1#");
   }
-  window.XlRules = { toExcel: toExcel, fromExcel: fromExcel, dv: dvXml, cf: cfXml, can: can, filter: filterXml, read: read, notesOut: notesOut, notesTypes: notesTypes, notesIn: notesIn, anchor: anchor, chartsIn: chartsIn };
+  window.XlRules = { toExcel: toExcel, fromExcel: fromExcel, dv: dvXml, cf: cfXml, can: can, filter: filterXml, read: read, notesOut: notesOut, notesTypes: notesTypes, notesIn: notesIn, anchor: anchor, objectsOut: function (s, a, r, p) { if (S.objectsOut) S.objectsOut(s, a, r, p, anchor) }, chartsIn: chartsIn };
 })();

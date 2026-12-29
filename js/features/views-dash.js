@@ -13,11 +13,11 @@
     var host = el("div", { class: "dh" }); pane.appendChild(host); pane.appendChild(old); last = { host: host }; board(host); report(panes.reports, M); profile(panes.all, M);
   };
   function facts(M) {
-    var fs = M.fields, nums = fs.filter(function (f) { return f.type === "num" && !f.serial }), main = nums.filter(function (f) { return MAIN.test(f.h) && !AVG.test(f.h) })[0] || nums.filter(function (f) { return MAIN.test(f.h) })[0] || nums[0], ch = fs.filter(function (f) { return f.type === "choice" && !f.person && f.choices.length > 1 && f.choices.length <= 12 });
+    var fs = M.fields, nums = fs.filter(function (f) { return f.type === "num" && !f.serial }), unit = nums.some(function (f) { return /\b(qty|quantity|units?|pieces|pcs|hours)\b/i.test(f.h) }) && nums.some(function (f) { return S.mainNum(f.h) }), main = nums.filter(function (f) { f.unit = unit && /\bprice\b/i.test(f.h) && !/total/i.test(f.h); return S.mainNum(f.h) })[0] || nums.filter(function (f) { return MAIN.test(f.h) && !AVG.test(f.h) && !f.unit })[0] || nums.filter(function (f) { return MAIN.test(f.h) })[0] || nums[0], ch = fs.filter(function (f) { return f.type === "choice" && !f.person && f.choices.length > 1 && f.choices.length <= 12 });
     var status = ch.filter(function (f) { return /status|stage|state|phase|progress|result/i.test(f.h) })[0], dates = fs.filter(function (f) { return f.type === "date" }), due = dates.filter(function (f) { return /due|deadline|end|finish/i.test(f.h) })[0];
     return { nums: nums, main: main, ch: ch, status: status, date: dates.filter(function (f) { return f !== due })[0] || due, due: due, person: fs.filter(function (f) { return f.person })[0] };
   }
-  var aggOf = function (f) { return AVG.test(f.h) ? "avg" : "sum" };
+  var aggOf = function (f) { return AVG.test(f.h) || f.unit ? "avg" : "sum" };
   function auto(M) {
     var x = facts(M), out = [{ k: "rows" }], a = x.main && aggOf(x.main); (x.main ? [x.main] : []).concat(x.nums.filter(function (f) { return f !== x.main })).slice(0, 4).forEach(function (f) { out.push({ k: "num", col: f.h, agg: aggOf(f) }) });
     if (x.status) out.push({ k: "done" }); if (x.due) out.push({ k: "late" });
