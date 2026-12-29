@@ -89,6 +89,7 @@
     (window.AMIYO_COMMANDS || []).forEach(function (c) { var t = clean(c.title); if (!o.some(function (x) { return x.t.toLowerCase() === t.toLowerCase() }) && !/Features|Self-Test/i.test(t)) add("More", t, clean(c.desc), c.action) });
     var H = S.fnHelp || {}; Object.keys(E.FUNCTIONS).filter(function (n) { return /^[A-Z][A-Z0-9.]*$/.test(n) }).sort().forEach(function (n) { add("Functions", n, typeof H[n] === "string" ? H[n] : "", function () { if (S.currentView && S.currentView !== "grid") S.switchView("grid"); S.startEdit("=" + n + "(") }) }); return o;
   }
+  S.allCommands = gather;
   if (cm) {
     cm.classList.add("st-modal", "lab-modal"); var cd = cm.querySelector(".modal-dialog"), ch = cd.querySelector(".modal-head"), cx = $("excelFeaturesModalClose"), cb = cd.querySelector(".modal-body"); cd.removeAttribute("style"); cd.style.maxWidth = "860px"; ch.removeAttribute("style"); cx.removeAttribute("style"); cx.setAttribute("aria-label", "Close"); ch.insertBefore(el("span", { class: "modal-title", text: "All commands" }), cx); cx.onclick = function () { cm.style.display = "none" };
     cm.addEventListener("mousedown", function (e) { if (e.target === cm) cm.style.display = "none" }); document.addEventListener("keydown", function (e) { if (e.key === "Escape" && cm.style.display === "flex") { e.stopPropagation(); cm.style.display = "none" } }, true);

@@ -2,6 +2,17 @@
 
 What changed in each version of Sheet Omega, newest first.
 
+## Not released yet
+
+- **AI control has 40 tools instead of 33.** New: charts can be listed, changed, moved and deleted; filters; input rules such as dropdown lists; colour rules; pivot tables; SQL questions; notes on cells. Cells can be merged too.
+- **AI control reads and writes better**: ranges such as `Sales!B2:C9` and `2:5`, plain numbers without currency signs, one formula for a whole range, and CSV export of any sheet. The steps of a long run are checked before the first one starts.
+- **Fixed in AI control**: adding several rows took several undo steps; the right-click menu could not be seen; a search for “pivot” found no command; windows were all called “Dialog”; a blocked list was not reported.
+- **Names for screen readers**: every button and field with an id now has a readable name, and the Undo button says how many steps are left.
+- **Charts in Excel files are opened.** Before this, opening a .xlsx dropped every chart. Column, bar, line, area, pie, doughnut, scatter, bubble and radar charts come in with their data, title, place and size. A chart that uses another sheet or skips columns is left out, and the app says so. Saved charts also sit on the right cells.
+- **Notes on cells are kept in Excel files.** Before this, saving as .xlsx or opening one lost them.
+- **Health check** finds formulas whose list has no room (#SPILL!).
+- **Summary by group** and similar tasks add up Amount before Price.
+
 ## 0.8.0
 
 - **Ready tasks**: 38 small jobs that read your own column headings, such as removing repeated rows, a summary by group, a cross table, comparing two sheets or marking late dates. One Undo takes a task back. They replace 260 old "tasks" that wrote made-up values into fixed cells.

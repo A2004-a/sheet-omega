@@ -89,6 +89,64 @@
     return '<autoFilter ref="' + ref + '">' + Object.keys(f.v || {}).map(Number).sort(function (a, b) { return a - b }).map(function (c) { var v = f.v[c]; return '<filterColumn colId="' + c + '"><filters' + (v.indexOf("") >= 0 ? ' blank="1"' : "") + ">" + v.filter(Boolean).map(function (x) { return '<filter val="' + esc(x) + '"/>' }).join("") + "</filters></filterColumn>" }).join("") + "</autoFilter>";
   }
 
+  /* ----- notes: Excel wants the text in one part and the little box in a drawing part ----- */
+  function notesOut(s, n, parts) {
+    var ids = Object.keys(s.cells).filter(function (id) { var c = s.cells[id]; return c && c.comment && String(c.comment.text || "").trim() }); if (!ids.length) return "";
+    ids.sort(function (a, b) { var x = E.parseRef(a), y = E.parseRef(b); return x.r - y.r || x.c - y.c });
+    var head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', who = [], ix = function (a) { var i = who.indexOf(a); return i < 0 ? who.push(a) - 1 : i }, R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    var list = ids.map(function (id) { var c = s.cells[id].comment; return '<comment ref="' + id + '" authorId="' + ix(String(c.author || "")) + '"><text><r><t xml:space="preserve">' + esc(String(c.text).slice(0, 32000)) + "</t></r></text></comment>" }).join("");
+    parts["xl/comments" + n + ".xml"] = head + '<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><authors>' + who.map(function (a) { return "<author>" + esc(a) + "</author>" }).join("") + "</authors><commentList>" + list + "</commentList></comments>";
+    parts["xl/drawings/vmlDrawing" + n + ".vml"] = '<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><o:shapelayout v:ext="edit"><o:idmap v:ext="edit" data="' + n + '"/></o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202" path="m,l,21600r21600,l21600,xe"><v:stroke joinstyle="miter"/><v:path gradientshapeok="t" o:connecttype="rect"/></v:shapetype>' + ids.map(function (id, i) { var p = E.parseRef(id), top = Math.max(0, p.r - 1); return '<v:shape id="_x0000_s' + (n * 1024 + i + 1) + '" type="#_x0000_t202" style="position:absolute;width:108pt;height:60pt;z-index:' + (i + 1) + ';visibility:hidden" fillcolor="#ffffe1" o:insetmode="auto"><v:fill color2="#ffffe1"/><v:shadow on="t" color="black" obscured="t"/><v:path o:connecttype="none"/><v:textbox style="mso-direction-alt:auto"><div style="text-align:left"></div></v:textbox><x:ClientData ObjectType="Note"><x:MoveWithCells/><x:SizeWithCells/><x:Anchor>' + [p.c + 1, 15, top, 2, p.c + 3, 15, top + 4, 4].join(", ") + "</x:Anchor><x:AutoFill>False</x:AutoFill><x:Row>" + p.r + "</x:Row><x:Column>" + p.c + "</x:Column></x:ClientData></v:shape>" }).join("") + "</xml>";
+    var rf = "xl/worksheets/_rels/sheet" + n + ".xml.rels", rel = '<Relationship Id="rIdN1" Type="' + R + '/comments" Target="../comments' + n + '.xml"/><Relationship Id="rIdN2" Type="' + R + '/vmlDrawing" Target="../drawings/vmlDrawing' + n + '.vml"/>';
+    parts[rf] = parts[rf] ? parts[rf].replace("</Relationships>", rel + "</Relationships>") : head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rel + "</Relationships>";
+    return '<legacyDrawing r:id="rIdN2"/>';
+  }
+  function notesTypes(parts) { var l = Object.keys(parts).filter(function (p) { return /^xl\/comments\d+\.xml$/.test(p) }); return l.length ? '<Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/>' + l.map(function (p) { return '<Override PartName="/' + p + '" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/>' }).join("") : "" }
+  function notesIn(ws, sh) {
+    Object.keys(ws).forEach(function (id) {
+      var l = id.charAt(0) !== "!" && ws[id] && ws[id].c; if (!Array.isArray(l) || !l.length) return;
+      var who = String(l[0].a || ""), text = l.map(function (x) { var t = String(x.t || "").replace(/\r\n?/g, "\n"), a = String(x.a || ""); return a && t.indexOf(a + ":") === 0 ? t.slice(a.length + 1).replace(/^\s+/, "") : t }).join("\n").trim(); if (!text) return;
+      var c = sh.cells[id] || (sh.cells[id] = { raw: "", fmt: {}, numfmt: "general" }); c.comment = { text: text, author: who, date: "" }; var p = E.parseRef(id); sh.numRows = Math.max(sh.numRows, p.r + 1); sh.numCols = Math.max(sh.numCols, p.c + 1);
+    });
+  }
+
+  /* ----- charts: which cell a chart starts at, and reading charts back ----- */
+  var LEFT = 46, TOP = 26, EMU = 9525;
+  function edge(sizes, d, px) { var i = 0, w; px = Math.max(0, px); while (i < 1048575 && px >= (w = +(sizes && sizes[i]) || d)) { px -= w; i++ } return { i: i, off: Math.round(px) } }
+  function anchor(s, ch) {
+    var x = (ch.x === void 0 ? 120 : ch.x) - LEFT, y = (ch.y === void 0 ? 60 : ch.y) - TOP, p = function (tag, px, py) { var c = edge(s.colWidths, 100, px), r = edge(s.rowHeights, 26, py); return "<xdr:" + tag + "><xdr:col>" + c.i + "</xdr:col><xdr:colOff>" + c.off * EMU + "</xdr:colOff><xdr:row>" + r.i + "</xdr:row><xdr:rowOff>" + r.off * EMU + "</xdr:rowOff></xdr:" + tag + ">" };
+    x = Math.max(0, x); y = Math.max(0, y); return p("from", x, y) + p("to", x + (ch.w || 480), y + (ch.h || 320));
+  }
+  var KIND = { barChart: "column", bar3DChart: "column", lineChart: "line", line3DChart: "line", areaChart: "area", area3DChart: "area", pieChart: "pie", pie3DChart: "pie", ofPieChart: "pie", doughnutChart: "doughnut", scatterChart: "scatter", bubbleChart: "bubble", radarChart: "radar" };
+  function chartsIn(wb, idx, sn, sh) { /* returns how many charts could not be read */
+    var xml = function (p) { var f = wb.files && wb.files[p]; if (!f) return null; var c = f.content || f; return new DOMParser().parseFromString(typeof c === "string" ? c : new TextDecoder().decode(new Uint8Array(c)), "application/xml") };
+    var all = function (p, n) { return p ? Array.prototype.slice.call(p.getElementsByTagNameNS("*", n)) : [] }, kid = function (p, n) { return p ? Array.prototype.filter.call(p.childNodes, function (x) { return x.localName === n })[0] : null }, val = function (p, n) { var e = kid(p, n); return e ? e.getAttribute("val") : null };
+    var rels = function (part) { var i = part.lastIndexOf("/"), d = part.slice(0, i), o = []; all(xml(d + "/_rels" + part.slice(i) + ".rels"), "Relationship").forEach(function (r) { var t = r.getAttribute("Target") || "", a = t.charAt(0) === "/" ? [] : d.split("/"); t.split("/").forEach(function (x) { if (x === "..") a.pop(); else if (x && x !== ".") a.push(x) }); o.push({ id: r.getAttribute("Id"), type: r.getAttribute("Type") || "", part: a.join("/") }) }); return o };
+    var text = function (t) { if (!t) return ""; var a = all(t, "t"); return (a.length ? a.map(function (x) { return x.textContent }).join("") : all(t, "v").map(function (x) { return x.textContent }).join(" ")).trim() };
+    var ref = function (f) { var m = /^(?:'((?:[^']|'')+)'|([^'!]+))!\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?$/.exec(String(f || "").trim()); if (!m || (m[1] ? m[1].replace(/''/g, "'") : m[2]) !== sn) return null; var a = E.parseRef(m[3] + m[4]), b = m[5] ? E.parseRef(m[5] + m[6]) : a; return { c1: Math.min(a.c, b.c), c2: Math.max(a.c, b.c), r1: Math.min(a.r, b.r), r2: Math.max(a.r, b.r) } };
+    var pos = function (sizes, d, i, off) { var t = 0; for (var k = 0; k < i; k++) t += +(sizes && sizes[k]) || d; return t + Math.round((+off || 0) / EMU) }, num = function (p, n) { var e = kid(p, n); return e ? +e.textContent || 0 : 0 };
+    var lost = 0, part = String(wb.Directory && wb.Directory.sheets && wb.Directory.sheets[idx] || "xl/worksheets/sheet" + (idx + 1) + ".xml").replace(/^\//, "");
+    rels(part).filter(function (r) { return /\/drawing$/.test(r.type) }).forEach(function (d) {
+      var dx = xml(d.part), dr = rels(d.part);
+      ["twoCellAnchor", "oneCellAnchor", "absoluteAnchor"].forEach(function (k) { all(dx, k).forEach(function (an) {
+        var g = all(an, "chart")[0]; if (!g) return; var id = g.getAttribute("r:id") || g.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id"), rel = dr.filter(function (r) { return r.id === id })[0], cx = rel && xml(rel.part), plot = all(cx, "plotArea")[0];
+        var groups = plot ? Array.prototype.filter.call(plot.childNodes, function (n) { return /Chart$/.test(n.localName || "") }) : [], first = groups[0], type = first && KIND[first.localName]; if (!type) { lost++; return }
+        if (/^bar/.test(first.localName) && val(first, "barDir") === "bar") type = "bar"; if (type === "column" && groups.some(function (x) { return /^line/.test(x.localName) })) type = "combo";
+        var ser = [].concat.apply([], groups.map(function (x) { return all(x, "ser") })), boxes = [], bad = !ser.length, head = false, flat = 0, tall = 0;
+        ser.forEach(function (s) { ["tx", "cat", "val", "xVal", "yVal", "bubbleSize"].forEach(function (n) { var e = kid(s, n), f = e && all(e, "f")[0]; if (!f) { if (n === "val" && !kid(s, "yVal")) bad = true; return } var q = ref(f.textContent); if (!q) { bad = true; return } q.k = n; boxes.push(q); if (n === "tx") head = true; if (n === "val" || n === "yVal") { if (q.r1 === q.r2 && q.c1 !== q.c2) flat++; if (q.c1 === q.c2) tall++ } }) });
+        if (bad || flat && tall) { lost++; return }
+        var b = { c1: 1e9, c2: -1, r1: 1e9, r2: -1 }; boxes.forEach(function (q) { b.c1 = Math.min(b.c1, q.c1); b.c2 = Math.max(b.c2, q.c2); b.r1 = Math.min(b.r1, q.r1); b.r2 = Math.max(b.r2, q.r2) });
+        /* a chart that leaves out a column in the middle would show the wrong numbers here */
+        for (var i = flat ? b.r1 : b.c1; i <= (flat ? b.r2 : b.c2); i++) if (!boxes.some(function (q) { return flat ? q.r1 <= i && q.r2 >= i : q.c1 <= i && q.c2 >= i })) { lost++; return }
+        var from = kid(an, "from"), to = kid(an, "to"), ext = kid(an, "ext"), at = kid(an, "pos"), x = from ? pos(sh.colWidths, 100, num(from, "col"), num(from, "colOff")) : at ? +at.getAttribute("x") / EMU : 74, y = from ? pos(sh.rowHeights, 26, num(from, "row"), num(from, "rowOff")) : at ? +at.getAttribute("y") / EMU : 34;
+        var w = to ? pos(sh.colWidths, 100, num(to, "col"), num(to, "colOff")) - x : ext ? +ext.getAttribute("cx") / EMU : 480, h = to ? pos(sh.rowHeights, 26, num(to, "row"), num(to, "rowOff")) - y : ext ? +ext.getAttribute("cy") / EMU : 320, grp = val(first, "grouping"), opt = {}, C = kid(cx.documentElement, "chart");
+        if (grp === "percentStacked") opt.pct = true; var ax = Array.prototype.filter.call(plot.childNodes, function (n) { return /^(cat|val|date)Ax$/.test(n.localName || "") }), T = function (a) { return text(kid(a, "title")) }; if (T(ax[0])) opt.xT = T(ax[0]); if (T(ax[1])) opt.yT = T(ax[1]); if (ax[1] && !kid(ax[1], "majorGridlines")) opt.grid = false;
+        (sh.charts = sh.charts || []).push({ id: "ch" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), type: type, range: E.cellId(b.c1, b.r1) + ":" + E.cellId(b.c2, b.r2), title: text(kid(C, "title")), headers: head ? "yes" : "no", byRows: !!flat, stacked: /tacked$/.test(grp || ""), legend: !!kid(C, "legend"), inclTot: true, x: Math.round(x) + LEFT, y: Math.round(y) + TOP, w: Math.max(200, Math.round(w)), h: Math.max(150, Math.round(h)), opt: opt });
+      }) });
+    });
+    return lost;
+  }
+
   /* ----- import ----- */
   function read(sx, st, sh) {
     var all = function (n, p) { return Array.prototype.slice.call((p || sx).getElementsByTagNameNS("*", n)) }, txt = function (p, n) { var e = all(n, p)[0]; return e ? e.textContent : "" }, on = function (e, a) { return /^(1|true)$/.test(e.getAttribute(a) || "") };
@@ -159,5 +217,5 @@
     if (m) { var o = m[1].replace(/""/g, '"').replace(/^=/, ""); return /^"?COMPUTED_VALUE"?$/.test(o) ? null : o }
     return split(f).map(function (p, i) { return i % 2 ? p : p.replace(/_xlfn\.|_xlws\.|_xlpm\./g, "") }).join("").replace(/\b(?:ANCHORARRAY)\(([^()]+)\)/g, "$1#");
   }
-  window.XlRules = { toExcel: toExcel, fromExcel: fromExcel, dv: dvXml, cf: cfXml, can: can, filter: filterXml, read: read };
+  window.XlRules = { toExcel: toExcel, fromExcel: fromExcel, dv: dvXml, cf: cfXml, can: can, filter: filterXml, read: read, notesOut: notesOut, notesTypes: notesTypes, notesIn: notesIn, anchor: anchor, chartsIn: chartsIn };
 })();

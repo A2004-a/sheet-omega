@@ -783,33 +783,33 @@
     </div>
   </div>
 
-  <div class="ctx-menu" id="ctxMenu">
-    <div class="ctx-item" data-action="cut">Cut <span>Ctrl+X</span></div>
-    <div class="ctx-item" data-action="copy">Copy <span>Ctrl+C</span></div>
-    <div class="ctx-item" data-action="paste">Paste <span>Ctrl+V</span></div>
-    <div class="ctx-item" data-action="pasteValues">Paste values only</div>
+  <div class="ctx-menu" id="ctxMenu" role="menu" aria-label="Cell menu">
+    <div class="ctx-item" role="menuitem" data-action="cut">Cut <span>Ctrl+X</span></div>
+    <div class="ctx-item" role="menuitem" data-action="copy">Copy <span>Ctrl+C</span></div>
+    <div class="ctx-item" role="menuitem" data-action="paste">Paste <span>Ctrl+V</span></div>
+    <div class="ctx-item" role="menuitem" data-action="pasteValues">Paste values only</div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" data-action="explain">Explain this formula</div>
-    <div class="ctx-item" data-action="tracePrec">Trace Precedents</div>
-    <div class="ctx-item" data-action="traceDep">Trace Dependents</div>
-    <div class="ctx-item" data-action="debugCell">Check for errors / Debug</div>
+    <div class="ctx-item" role="menuitem" data-action="explain">Explain this formula</div>
+    <div class="ctx-item" role="menuitem" data-action="tracePrec">Trace Precedents</div>
+    <div class="ctx-item" role="menuitem" data-action="traceDep">Trace Dependents</div>
+    <div class="ctx-item" role="menuitem" data-action="debugCell">Check for errors / Debug</div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" data-action="insertRow">Insert Row Above</div>
-    <div class="ctx-item" data-action="insertCol">Insert Column Left</div>
-    <div class="ctx-item" data-action="deleteRow">Delete Row</div>
-    <div class="ctx-item" data-action="deleteCol">Delete Column</div>
+    <div class="ctx-item" role="menuitem" data-action="insertRow">Insert Row Above</div>
+    <div class="ctx-item" role="menuitem" data-action="insertCol">Insert Column Left</div>
+    <div class="ctx-item" role="menuitem" data-action="deleteRow">Delete Row</div>
+    <div class="ctx-item" role="menuitem" data-action="deleteCol">Delete Column</div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" data-action="clear">Clear Contents <span>Del</span></div>
+    <div class="ctx-item" role="menuitem" data-action="clear">Clear Contents <span>Del</span></div>
 
-    <div class="ctx-item" data-action="addComment">📝 Insert / Edit Note</div>
-    <div class="ctx-item" data-action="deleteComment">⨯ Delete Note</div>
+    <div class="ctx-item" role="menuitem" data-action="addComment">📝 Insert / Edit Note</div>
+    <div class="ctx-item" role="menuitem" data-action="deleteComment">⨯ Delete Note</div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" data-action="freezeTop">📌 Freeze Top Row</div>
-    <div class="ctx-item" data-action="freezeCol">📌 Freeze Column A</div>
-    <div class="ctx-item" data-action="unfreeze">Unfreeze Panes</div>
+    <div class="ctx-item" role="menuitem" data-action="freezeTop">📌 Freeze Top Row</div>
+    <div class="ctx-item" role="menuitem" data-action="freezeCol">📌 Freeze Column A</div>
+    <div class="ctx-item" role="menuitem" data-action="unfreeze">Unfreeze Panes</div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" data-action="filterValue">Filter by Cell Value</div>
-    <div class="ctx-item" data-action="cfRules">✨ Conditional formatting rules…</div>
+    <div class="ctx-item" role="menuitem" data-action="filterValue">Filter by Cell Value</div>
+    <div class="ctx-item" role="menuitem" data-action="cfRules">✨ Conditional formatting rules…</div>
 
   </div>
 
@@ -1160,7 +1160,7 @@
           <div id="workflowRulesList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
           <div style="display:flex;gap:8px;">
             <input type="text" id="wfNewRuleCell" class="tb-select" placeholder="Cell e.g. B5" style="width:90px;">
-            <select id="wfNewRuleOp" class="tb-select">
+            <select id="wfNewRuleOp" class="tb-select" aria-label="Compare">
               <option value="<">&lt; Less than</option>
               <option value=">">&gt; Greater than</option>
               <option value="==">== Equal to</option>
