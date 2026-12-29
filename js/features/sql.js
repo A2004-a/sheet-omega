@@ -210,7 +210,11 @@ window.__AmiyoCtx = window.__AmiyoCtx || {};
     for (var id in sh.cells) { var x = sh.cells[id]; if (!x || x.raw === undefined || x.raw === null || x.raw === "") continue; var q = S.Engine.parseRef(id); if (!q) continue; if (q.r < r0) r0 = q.r; if (q.r > r1) r1 = q.r; if (q.c < c0) c0 = q.c; if (q.c > c1) c1 = q.c; used[q.c] = 1 }
     /* a blank column ends the table */
     for (var k = c0; k <= c1; k++) if (!used[k]) { c1 = k - 1; break }
-    return r1 < 0 ? null : { r0: r0, c0: c0, r1: r1, c1: c1 };
+    if (r1 < 0) return null;
+    /* a title above the headings is not a heading, and the rows between are empty */
+    var n = {}, l; for (id in sh.cells) { x = sh.cells[id]; if (!x || x.raw === undefined || x.raw === null || x.raw === "") continue; q = S.Engine.parseRef(id); if (q && q.c >= c0 && q.c <= c1) n[q.r] = (n[q.r] || 0) + 1 }
+    l = Object.keys(n).map(Number).sort(function (a, b) { return a - b }); for (k = 0; k + 1 < l.length && n[l[k]] === 1 && n[l[k + 1]] > 1; k++) r0 = l[k + 1];
+    return { r0: r0, c0: c0, r1: r1, c1: c1 };
   }
   function val(name, sh, id) {
     var c = sh.cells[id], raw = c && c.raw;

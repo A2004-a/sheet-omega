@@ -259,28 +259,31 @@
       
       <div class="ribbon-shelf" id="shelfData">
         <div class="ribbon-group" title="Get & Transform Data">
-          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv,.tsv,.json" style="display:none;">
+          <input type="file" id="excelFileInput" accept=".xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt,.json" multiple style="display:none;">
           <button type="button" id="btnExport" style="display:none;"></button>
           <button type="button" id="btnExportPdf" style="display:none;"></button>
-          <button type="button" class="tb-btn wide" id="btnImportExcel" style="background:linear-gradient(135deg, #064E3B, #059669);color:#FFFFFF;border:none;font-weight:700;display:flex;align-items:center;gap:5px;" title="Import Excel (.xlsx, .xls, .csv)">📥 Import Excel / CSV</button>
-          <button type="button" class="tb-btn wide" id="btnExportMenu" style="background:linear-gradient(135deg, #1E3A8A, #3B82F6);color:#FFFFFF;border:none;font-weight:700;display:flex;align-items:center;gap:5px;" title="Export Excel, CSV, PDF, JSON, Print">📤 Export Sheet ▾</button>
+          <button type="button" class="tb-btn wide" id="btnImportExcel" title="Open an Excel, CSV, TSV, ODS or JSON file">Import File…</button>
+          <button type="button" class="tb-btn wide" id="btnExportMenu" title="Save as Excel, CSV, JSON or PDF, or print">Export…</button>
           <span class="ribbon-group-label">Data IO</span>
         </div>
         <div class="ribbon-group" title="Sort & Filter">
-          <button type="button" class="tb-btn" id="btnDataSortAsc" title="Sort Ascending">A → Z</button>
-          <button type="button" class="tb-btn" id="btnDataSortDesc" title="Sort Descending">Z → A</button>
-          <button type="button" class="tb-btn wide" id="btnCustomSort" title="Multi-Column Custom Sort (Add levels, headers, case-sensitive)">⇅ Sort...</button>
-          <button type="button" class="tb-btn wide" id="btnDataAutoFilter" title="Toggle AutoFilter Dropdowns">⏷ AutoFilter</button>
-          <button type="button" class="tb-btn wide" id="btnDataClearFilters" title="Clear All Active Filters">⨯ Clear Filters</button>
+          <button type="button" class="tb-btn" id="btnDataSortAsc" title="Sort the table by this column, A to Z or smallest first">A → Z</button>
+          <button type="button" class="tb-btn" id="btnDataSortDesc" title="Sort the table by this column, Z to A or largest first">Z → A</button>
+          <button type="button" class="tb-btn wide" id="btnCustomSort" title="Sort by several columns, by colour, or in the usual order of days, months and levels">Sort…</button>
+          <button type="button" class="tb-btn wide" id="btnDataAutoFilter" title="Show or hide the filter arrows on the columns (Ctrl+Shift+L)">Filter: On</button>
+          <button type="button" class="tb-btn wide" id="btnDataClearFilters" title="Show every row again">Clear Filters</button>
           <span class="ribbon-group-label">Sort & Filter</span>
         </div>
         <div class="ribbon-group" title="Data Tools & Validation">
-          <button type="button" class="tb-btn wide" id="btnFlashFill" title="Smart Flash Fill Pattern Recognition">⚡ Flash Fill</button>
-          <button type="button" class="tb-btn wide" id="btnTextToColumns" title="Split column text into multiple columns by delimiter or width">🪓 Text to Columns</button>
-          <button type="button" class="tb-btn wide" id="btnDataValidationModal" title="Set Cell Validation Rules & Dropdown Lists">✓ Data Validation</button>
-          <button type="button" class="tb-btn" id="btnRemoveDuplicates" title="Remove Duplicate Rows in Selection">🗑️ Remove Dups</button>
-          <button type="button" class="tb-btn wide" id="btnGoalSeek" title="Goal Seek / What-If Backsolving">🎯 Goal Seek</button>
+          <button type="button" class="tb-btn wide" id="btnFlashFill" title="Type one or two results, and the rest of the column is filled the same way (Ctrl+E)">Flash Fill</button>
+          <button type="button" class="tb-btn wide" id="btnTextToColumns" title="Split one column into several, at commas, spaces or fixed positions">Text to Columns…</button>
+          <button type="button" class="tb-btn wide" id="btnDataValidationModal" title="Choose what cells accept: a list, numbers, dates or a text length">Data Validation…</button>
+          <button type="button" class="tb-btn" id="btnRemoveDuplicates" title="Find repeated rows, then remove or colour them">Remove Duplicates…</button>
           <span class="ribbon-group-label">Data Tools</span>
+        </div>
+        <div class="ribbon-group" title="What-if and analysis">
+          <button type="button" class="tb-btn wide" id="btnGoalSeek" title="Find the input that gives the result you want">Goal Seek…</button>
+          <span class="ribbon-group-label">What-if &amp; Analysis</span>
         </div>
       </div>
 
@@ -1182,17 +1185,17 @@
   <div class="modal-overlay" id="timeMachineModal">
     <div class="modal-dialog" style="max-width:680px;">
       <div class="modal-head">
-        <span class="modal-title">⏳ Cell Time Machine & Provenance ("Why this result?")</span>
+        <span class="modal-title">Cell History</span>
         <button type="button" class="modal-close" id="timeMachineModalClose">×</button>
       </div>
       <div class="modal-body" style="max-height:75vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span>Target Cell: <b id="tmActiveCellRef">A1</b></span>
-          <button type="button" class="tb-btn primary" id="btnExplainWhy">💡 Explain Why This Result</button>
+          <span>Cell <b id="tmActiveCellRef">A1</b></span>
+          <button type="button" class="tb-btn primary" id="btnExplainWhy">Explain this result</button>
         </div>
         <div id="tmExplanationBox" style="display:none;background:var(--amber-soft);border:1px solid var(--amber);border-radius:8px;padding:12px;font-size:12px;"></div>
         <div>
-          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Cell Revision History (Audit Trail):</div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Changes</div>
           <div id="tmHistoryList" style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;"></div>
         </div>
       </div>
@@ -1735,6 +1738,8 @@
 <script defer src="js/features/views-extra.js"></script>
 <script defer src="js/features/views-chart.js"></script>
 <script defer src="js/features/views-dash.js"></script>
+<script defer src="js/features/data-core.js"></script>
+<script defer src="js/features/data-tab.js"></script>
 <script defer src="js/features/build.js"></script>
 <script defer src="js/features/lab.js"></script>
 <script defer src="js/features/lab-ui.js"></script>

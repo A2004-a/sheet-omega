@@ -68,6 +68,9 @@ window.__AmiyoCtx = window.__AmiyoCtx || {};
     return by(LEVEL) || (list.filter(function (v) { return rank(RANK, v) >= 0 }).length * 2 > list.length && list.slice().sort(function (a, b) { return (rank(RANK, a) < 0 ? 2.5 : rank(RANK, a)) - (rank(RANK, b) < 0 ? 2.5 : rank(RANK, b)) })) || list;
   }
 
+  /* the usual order of levels or stages, or null */
+  V.levels = function (list) { var l = list.slice(), o = orderChoices(l); return o === l ? null : o };
+
   V.model = function () {
     var m = S.getSheetTableMatrix(), H = S.tableHeaders(m), end = S.sumStart(m), rows = [], i;
     for (i = 1; i < end; i++) rows.push({ r: m.sheetRows[i], v: m[i], n: i - 1 });

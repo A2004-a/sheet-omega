@@ -36,7 +36,22 @@ What changed in each version of Sheet Omega, newest first.
 - Number cards fill their rows evenly, Records shows its trend, the breakdown table is no longer cut off, and the pivot table starts with a column that has groups.
 - Export has one menu: picture, PDF, Excel, copied values. Changes to cards can be undone.
 
+**Data**
+- Every Data button now finds the table the same way, also below a title. Headings, titles and Total rows stay where they are.
+- Sorting moves whole records and their formulas together. Before, sorting from the column menu could move the headings and the Total row and break formulas. Formulas that depend on other rows, such as a running balance, are refused with a reason.
+- Sort window: several levels, your own or the usual order (days, months, Low to High), and colours.
+- Filters keep the title, blank rows above the table and the Total row on screen, and Clear Filters shows how many are on.
+- Text to Columns finds the separator, shows a preview, and makes room with new columns instead of writing over the next one.
+- Remove Duplicates shows the repeated rows before anything goes, can colour them instead, and corrects totals.
+- Advanced Filter is new: conditions in plain words, a live count, and show only these rows or copy them.
+- Flash Fill uses every column of the table, leaves the Total row alone, and no longer repeats one example down the column when it found no pattern.
+- Solver suggests the goal and the cells to change. Import accepts several files at once, also ODS and TXT.
+- Sorting a column stops at a fully blank row, as in other spreadsheets.
+
 **AI control**
+- New `data_tools` tool: repeated rows, splitting columns, filling by example, filters with several conditions, statistics, matching nearly equal names, Solver, cell history and checkpoints. `preview` only looks.
+- `sheet_sort` takes several columns and your own order, and `sheet_filter` works when the headings are not in row 1.
+- The cursor opens ribbon tabs by name and waits a moment for a control that is just appearing.
 - New `dashboard` tool: one call sets the tab, dates, filters, search and cards, and returns every number shown. A mistake changes nothing and says what is possible.
 - “mark Howrah in Total Amount by City” clicks a mark on any dashboard chart, and every dashboard menu has a name.
 - Undo takes back a chart or dashboard set-up by itself, not the cell change before it.

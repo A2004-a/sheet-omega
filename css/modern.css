@@ -172,3 +172,11 @@ html.so-mac:not(.so-full) #amiyoOneLine .wordmark-wrap{margin-left:68px!importan
 #healthDiagnosticsLog,#pipelineExecutionLog,#gsResultBox,#tmExplanationBox{font-family:var(--font-ui)!important;font-size:13px!important}
 #modalHealthScore{font-family:var(--font-ui)!important;font-style:normal!important}
 .st-modal input.tb-select,.st-modal select.tb-select,.st-modal textarea.tb-select{background-color:var(--paper)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:6px}
+
+/* Data tab dialogs */
+.dt-modal .modal-dialog{max-width:640px;width:94%}.dt-modal .modal-body{max-height:min(64vh,620px);overflow:auto}.dt-modal .modal-body>select{align-self:flex-start}.dt-modal select,.dt-modal input[type=text]{height:30px;font:13px var(--font-ui);padding:0 8px;box-sizing:border-box}.dt-modal .st-row{margin-top:0;gap:8px 14px}
+.dt-foot{display:flex;gap:8px;justify-content:flex-end;padding:10px 16px}.dt-foot>:first-child:nth-last-child(3){margin-right:auto}.dt-modal .tb-btn:disabled{opacity:.45;cursor:default}
+.dt-levels,.dt-stack{display:flex;flex-direction:column;gap:8px}.dt-lv{display:flex;gap:6px;align-items:center}.dt-lv>span{width:52px;color:var(--text-muted);font-size:12px;flex:none}.dt-lv>select,.dt-lv>input{flex:1 1 90px;min-width:0}.dt-modal .dt-i{width:30px;padding:0;flex:none;justify-content:center}
+.dt-say{font-weight:600}.dt-clash{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:7px}.dt-modal [hidden]{display:none!important}.dt-modal .rd-cols{max-height:170px;overflow:auto}
+#shelfData .dt-off{opacity:.55}#shelfData #btnImportExcel,#shelfData #btnExportMenu{font-weight:600}
+@media(max-width:600px){.dt-lv{flex-wrap:wrap}.dt-lv>span{width:100%}}

@@ -144,6 +144,7 @@ window.__AmiyoCtx = window.__AmiyoCtx || {};
   /* ---------- Time machine ---------- */
   var hist = {}, hn = 0;
   S._onChanges = function (ch, snap) { if (ch.length > 60) return; ch.forEach(function (c) { var k = c[0] + "!" + c[1], old = snap[c[0]] && snap[c[0]][c[1]]; if (old === c[2]) return; if (hn > 20000) { hist = {}; hn = 0 } var l = hist[k] || (hist[k] = []); l.push({ t: Date.now(), a: old === undefined ? "" : String(old), b: c[2] === undefined ? "" : String(c[2]) }); hn++; if (l.length > 100) l.shift() }) };
+  S.cellHistory = hist;
   function drawTime() {
     var id = S.selected, l = (hist[act() + "!" + id] || []).slice().reverse(); $("tmActiveCellRef").textContent = act() + "!" + id; $("tmExplanationBox").style.display = "none";
     $("tmHistoryList").innerHTML = (l.length ? l.map(function (h, i) { return '<div class="st-item"><span class="st-dim">' + new Date(h.t).toLocaleTimeString() + "</span><span><s>" + esc(h.a || "empty") + "</s> → <b>" + esc(h.b || "empty") + '</b></span><button type="button" class="tb-btn" data-back="' + i + '">Restore “' + esc((h.a || "empty").slice(0, 24)) + "”</button></div>" }).join("") : '<div class="st-dim">No edits to this cell since the workbook was opened.</div>')

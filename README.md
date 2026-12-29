@@ -71,7 +71,7 @@ There are also **Record** and **Form** views for reading and adding one entry at
 
 ## Let an AI app work in your sheet
 
-Claude Code, Codex and OpenCode can work in the open workbook through MCP. There are 44 tools for cells, formulas, charts, dashboards, pictures and shapes, pivots, filters, rules, SQL, views, files and a cursor you can watch.
+Claude Code, Codex and OpenCode can work in the open workbook through MCP. There are 45 tools for cells, formulas, data cleaning, charts, dashboards, pictures and shapes, pivots, filters, rules, SQL, views, files and a cursor you can watch.
 
 It is **off until you turn it on**. The helper listens only on your computer and needs a token. You choose Full control, Ask me first or Look only, and Pause and Stop stay on screen.
 
